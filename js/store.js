@@ -1,0 +1,91 @@
+/* Stockage sur le téléphone (localStorage) + export / import JSON. */
+'use strict';
+
+const STORE_KEY = 'carnet-muscu-v1';
+
+function deepCopy(o) { return JSON.parse(JSON.stringify(o)); }
+
+function defaultState() {
+  return {
+    version: 1,
+    settings: { geminiKey: '', geminiModel: GEMINI_MODELS[0] },
+    targets: deepCopy(DEFAULT_TARGETS),
+    program: buildDefaultProgram(),
+    workouts: [],          // séances terminées
+    currentWorkout: null,  // séance en cours
+    meals: [],
+    supplements: {},       // { 'AAAA-MM-JJ': { creatine: true, whey: true } }
+    weights: [],           // [{ date, kg }]
+    firstWorkoutDate: null,
+    lastAdjust: null
+  };
+}
+
+function migrate(s) {
+  const d = defaultState();
+  const out = Object.assign({}, d, s);
+  out.settings = Object.assign({}, d.settings, s.settings || {});
+  out.targets = Object.assign({}, d.targets, s.targets || {});
+  if (!out.program || !out.program.sessions) out.program = d.program;
+  ['workouts', 'meals', 'weights'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  if (!out.supplements || typeof out.supplements !== 'object') out.supplements = {};
+  return out;
+}
+
+const Store = {
+  load() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultState();
+      return migrate(JSON.parse(raw));
+    } catch (e) {
+      console.error(e);
+      return defaultState();
+    }
+  },
+  save(state) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    catch (e) { console.error(e); alert('Impossible d’enregistrer : mémoire du téléphone pleine ?'); return false; }
+  },
+  exportJSON(state) {
+    const copy = deepCopy(state);
+    copy.settings.geminiKey = ''; // la clé reste sur le téléphone
+    copy.exportedAt = new Date().toISOString();
+    return JSON.stringify(copy, null, 1);
+  },
+  parseImport(text) {
+    const s = JSON.parse(text);
+    if (!s || typeof s !== 'object' || !s.program || !Array.isArray(s.workouts)) {
+      throw new Error('Ce fichier ne ressemble pas à une sauvegarde du Carnet muscu.');
+    }
+    return migrate(s);
+  }
+};
+
+/* ---------- utilitaires dates / nombres ---------- */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function dateKey(d) { d = d || new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function todayKey() { return dateKey(new Date()); }
+function parseDateKey(k) { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDays(k, n) { const d = parseDateKey(k); d.setDate(d.getDate() + n); return dateKey(d); }
+function daysBetween(a, b) { return Math.round((parseDateKey(b) - parseDateKey(a)) / 86400000); }
+function fmtDate(k) {
+  const d = parseDateKey(k);
+  return d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function fmtShort(k) { const d = parseDateKey(k); return pad2(d.getDate()) + '/' + pad2(d.getMonth() + 1); }
+function parseNum(v) {
+  if (v == null) return NaN;
+  const s = String(v).trim().replace(',', '.');
+  if (s === '') return NaN;
+  return Number(s);
+}
+function fmtNum(n, dec) {
+  if (n == null || isNaN(n)) return '–';
+  const d = dec == null ? (Math.abs(n % 1) < 1e-9 ? 0 : 1) : dec;
+  return Number(n).toLocaleString('fr-FR', { minimumFractionDigits: 0, maximumFractionDigits: d });
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
