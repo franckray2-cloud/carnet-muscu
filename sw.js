@@ -1,9 +1,9 @@
 /* Service worker : l'appli marche hors ligne.
    Stratégie : on sert d'abord la version en cache (rapide à la salle), puis on la met à jour en arrière-plan. */
-const CACHE = 'carnet-muscu-v1';
+const CACHE = 'carnet-muscu-v2';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/data.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/app.js',
+  './js/data.js', './js/courses-data.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/courses.js', './js/app-courses.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
 

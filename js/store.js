@@ -17,7 +17,22 @@ function defaultState() {
     supplements: {},       // { 'AAAA-MM-JJ': { creatine: true, whey: true } }
     weights: [],           // [{ date, kg }]
     firstWorkoutDate: null,
-    lastAdjust: null
+    lastAdjust: null,
+    planning: defaultPlanning(),
+    courses: defaultCourses()
+  };
+}
+
+function defaultCourses() {
+  return {
+    store: 'lidl', budget: 30, coefs: deepCopy(DEFAULT_COEFS),
+    stock: {},          // produits secs déjà à Lyon { id: true }
+    prices: {},         // prix saisis { magasin: { id: prix } }
+    priceDates: {},
+    bought: {}, boughtWeek: '', parisBought: {},
+    crous: deepCopy(DEFAULT_CROUS),
+    wheyDoses: 2, eco: false,
+    days: {}, crousDays: {}  // ajustements par semaine
   };
 }
 
@@ -29,6 +44,20 @@ function migrate(s) {
   if (!out.program || !out.program.sessions) out.program = d.program;
   ['workouts', 'meals', 'weights'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   if (!out.supplements || typeof out.supplements !== 'object') out.supplements = {};
+  const pl = s.planning || {};
+  out.planning = {
+    weeks: Array.isArray(pl.weeks) ? pl.weeks : d.planning.weeks,
+    overrides: pl.overrides && typeof pl.overrides === 'object' ? pl.overrides : {},
+    gyms: Object.assign({}, d.planning.gyms, pl.gyms || {})
+  };
+  const co = s.courses || {};
+  out.courses = Object.assign({}, d.courses, co);
+  out.courses.coefs = Object.assign({}, d.courses.coefs, co.coefs || {});
+  out.courses.crous = Object.assign({}, d.courses.crous);
+  Object.keys(d.courses.crous).forEach(k => { out.courses.crous[k] = Object.assign({}, d.courses.crous[k], (co.crous || {})[k] || {}); });
+  ['stock', 'prices', 'priceDates', 'bought', 'parisBought', 'days', 'crousDays'].forEach(k => {
+    if (!out.courses[k] || typeof out.courses[k] !== 'object') out.courses[k] = {};
+  });
   return out;
 }
 

@@ -15,7 +15,7 @@ const ui = {
   qtyFood: null,
   editEx: null
 };
-const TITLES = { seance: 'Séance', repas: 'Repas', progres: 'Progrès', programme: 'Programme et réglages' };
+const TITLES = { seance: 'Séance', repas: 'Repas', progres: 'Progrès', programme: 'Programme et réglages', courses: 'Courses & semaine' };
 
 function save() { Store.save(S); }
 function $(sel, root) { return (root || document).querySelector(sel); }
@@ -47,7 +47,8 @@ function render() {
   const y = window.scrollY;
   $('#title').textContent = TITLES[ui.tab];
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === ui.tab));
-  const fn = { seance: renderSeance, repas: renderRepas, progres: renderProgres, programme: renderProgramme }[ui.tab];
+  const fn = { seance: renderSeance, repas: renderRepas, progres: renderProgres, programme: renderProgramme, courses: renderCourses }[ui.tab] || renderSeance;
+  renderWhere();
   $('#view').innerHTML = fn();
   if (ui.tab === 'progres') { drawWeightChart(); drawExChart(); }
   window.scrollTo(0, y);
@@ -87,11 +88,13 @@ function renderSeance() {
   const ph = Coach.phase(S);
   const banner = '<div class="banner ' + (ph.early ? 'warn' : 'info') + '">💡 ' + esc(ph.text) + '</div>';
   if (S.currentWorkout) return renderWorkout(S.currentWorkout, banner);
+  const place = Planning.placeOn(S, todayKey());
 
   const next = Coach.nextSessionKey(S);
   const sel = S.program.sessions[ui.chosenSession] ? ui.chosenSession : next;
   const sess = S.program.sessions[sel];
-  let h = '<div class="card"><h2>Prochaine séance : ' + esc(S.program.sessions[next].name) + '</h2>';
+  let h = upcomingBanner() + '<div class="card"><h2>Prochaine séance : ' + esc(S.program.sessions[next].name) + '</h2>' +
+    '<p class="small" style="margin:-6px 0 6px">📍 ' + esc(Planning.gym(S, place)) + '</p>';
   h += '<p class="muted small" style="margin-top:-4px">Rotation Push → Pull → Legs → Upper. Tu peux en choisir une autre :</p>';
   h += '<div class="seg">' + sessionOrder().map(k =>
     '<button data-act="pick-session" data-key="' + k + '" class="' + (k === sel ? 'on' : '') + '">' + esc(S.program.sessions[k].name) +
@@ -348,7 +351,8 @@ function streak(name) {
 function renderRepas() {
   const k = ui.mealDate, isToday = k === todayKey(), t = S.targets;
   const meals = dayMeals(k), tot = totals(meals);
-  let h = '<div class="row" style="margin-bottom:12px"><button class="icon-btn shrink" data-act="day" data-d="-1">◀</button>' +
+  const lyonDay = Planning.placeOn(S, k) === 'lyon' && isWeekday(k);
+  let h = upcomingBanner() + '<div class="row" style="margin-bottom:12px"><button class="icon-btn shrink" data-act="day" data-d="-1">◀</button>' +
     '<div class="center"><b>' + (isToday ? 'Aujourd’hui' : fmtDate(k)) + '</b></div>' +
     '<button class="icon-btn shrink" data-act="day" data-d="1"' + (isToday ? ' disabled style="opacity:.3"' : '') + '>▶</button></div>';
   h += '<div class="card">' + bar('Calories', tot.k, t.kcal, 'kcal', 'kcal') + bar('Protéines', tot.p, t.prot, 'g', 'prot') +
@@ -358,7 +362,9 @@ function renderRepas() {
     '<button class="btn" data-act="meal-photo"><span class="ico">📷</span>Photo (Gemini)</button>' +
     '<button class="btn ghost" data-act="meal-barcode"><span class="ico">🔍</span>Code-barres</button>' +
     '<button class="btn ghost" data-act="meal-foods"><span class="ico">📋</span>Liste d’aliments</button>' +
-    '<button class="btn ghost" data-act="meal-manual"><span class="ico">✏️</span>Saisie manuelle</button></div></div>';
+    '<button class="btn ghost" data-act="meal-manual"><span class="ico">✏️</span>Saisie manuelle</button></div>' +
+    (lyonDay ? '' : '<div class="spacer"></div><button class="btn ghost block" data-act="meal-crous">🍽️ Repas CROUS</button>') + '</div>';
+  if (lyonDay) h += crousCardHtml(false);
 
   const s = supp(k);
   h += '<div class="card"><h2>Compléments' + (isToday ? '' : ' (' + fmtShort(k) + ')') + '</h2>' +
@@ -518,7 +524,7 @@ function foodListHtml(q) {
 
 /* --- Code-barres + Open Food Facts --- */
 const Scanner = {
-  stream: null, reader: null, timer: null, active: false,
+  stream: null, reader: null, timer: null, active: false, handler: null,
   async start() {
     const st = $('#bc-status'), video = $('#bc-video');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { st.textContent = 'Caméra indisponible ici : tape le code-barres à la main.'; return; }
@@ -534,7 +540,7 @@ const Scanner = {
           if (!this.active) return;
           try {
             const codes = await det.detect(video);
-            if (codes.length) { const c = codes[0].rawValue; this.stop(); onBarcode(c); return; }
+            if (codes.length) { const c = codes[0].rawValue; this.stop(); (this.handler || onBarcode)(c); return; }
           } catch (e) { /* image pas prête */ }
           this.timer = setTimeout(loop, 250);
         };
@@ -546,7 +552,7 @@ const Scanner = {
         this.reader = new window.ZXing.BrowserMultiFormatReader();
         st.textContent = 'Vise le code-barres…';
         this.reader.decodeFromVideoDevice(undefined, video, (result) => {
-          if (result && this.active) { const c = result.getText(); this.stop(); onBarcode(c); }
+          if (result && this.active) { const c = result.getText(); this.stop(); (this.handler || onBarcode)(c); }
         });
       }
     } catch (e) {
@@ -574,6 +580,7 @@ function openBarcodeSheet() {
     '<p id="bc-status" class="small muted">Démarrage de la caméra…</p>' +
     '<div class="row"><input id="bc-code" inputmode="numeric" placeholder="ou tape le code (ex. 3017620422003)"><button class="btn shrink" data-act="bc-lookup">Chercher</button></div>' +
     '<div class="sheet-actions"><button class="btn ghost" data-act="close-sheet">Annuler</button></div>');
+  Scanner.handler = onBarcode;
   Scanner.start();
 }
 async function onBarcode(code) {
@@ -802,6 +809,8 @@ function renderProgramme() {
     numField('t-months', 'Durée (mois)', t.months) + '</div>' +
     '<label class="field">Repères (kg, séparés par des virgules)<input id="t-miles" value="' + (t.milestones || []).join(', ') + '"></label>' +
     '<button class="btn block" data-act="save-targets">Enregistrer les objectifs</button></div>';
+
+  h += planningSettingsHtml() + coursesSettingsHtml();
 
   const models = Array.from(new Set(GEMINI_MODELS.concat(ui.models, [st.geminiModel]).filter(Boolean)));
   h += '<div class="card"><h2>Gemini (IA)</h2>' +
@@ -1060,6 +1069,9 @@ const CHANGE = {
     el.value = '';
   }
 };
+
+Object.assign(ACT, COURSES_ACT);
+Object.assign(CHANGE, COURSES_CHANGE);
 
 document.addEventListener('click', e => {
   const tabBtn = e.target.closest('#tabs button');

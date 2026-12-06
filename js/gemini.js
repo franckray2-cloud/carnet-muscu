@@ -89,6 +89,26 @@ const Gemini = {
       'Fais un bilan court en français (5 à 8 lignes maximum, sans titres ni markdown) : ce qui est bien, un point à surveiller, et la priorité pour la prochaine séance.\n\n' + summaryText }]);
   },
 
+  async analyzeReceipt(state, imageB64, storeName) {
+    const list = PRICE_ITEMS.filter(it => it.pack).map(it => it.id + ' = ' + it.n + ' (paquet de référence : ' + it.packLabel + ')').join('\n');
+    const parts = [{ text:
+      'Voici la photo d’un ticket de caisse' + (storeName ? ' (' + storeName + ')' : '') + '. Lis chaque ligne d’article et son prix payé. ' +
+      'Pour chaque article, trouve s’il correspond à un de ces produits de ma liste (sinon id vide) :\n' + list + '\n' +
+      'prix_paquet = prix estimé pour le paquet de référence de ma liste (convertis si la taille est différente, par exemple 500 g au lieu de 1 kg, ou si plusieurs unités ont été achetées). ' +
+      'Réponds uniquement en JSON.' }, { inline_data: { mime_type: 'image/jpeg', data: imageB64 } }];
+    const schema = {
+      type: 'OBJECT',
+      properties: {
+        magasin: { type: 'STRING' },
+        articles: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+          libelle: { type: 'STRING' }, prix: { type: 'NUMBER' }, id: { type: 'STRING' }, prix_paquet: { type: 'NUMBER' }
+        }, required: ['libelle', 'prix', 'id', 'prix_paquet'] } }
+      },
+      required: ['articles']
+    };
+    return this.generate(state, parts, { schema });
+  },
+
   async mealIdeas(state, remaining, hour) {
     return this.generate(state, [{ text:
       'Profil : ' + profileText(state) + '. Il est ' + hour + ' h. Il me reste à manger aujourd’hui : ' +
