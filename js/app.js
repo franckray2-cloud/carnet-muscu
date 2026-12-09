@@ -851,7 +851,7 @@ function renderProgramme() {
 
   h += '<div class="card"><h2>Réinitialiser</h2><button class="btn ghost block" data-act="reset-program">Revenir au programme de départ</button><div class="spacer"></div>' +
     '<button class="btn danger block" data-act="reset-all">Tout effacer (séances, repas, pesées…)</button></div>' +
-    '<p class="muted small center">Carnet muscu · fonctionne hors ligne · données stockées sur l’appareil</p>';
+    '<p class="muted small center">Carnet muscu · version ' + APP_VERSION + ' · fonctionne hors ligne · données stockées sur l’appareil</p>';
   return h;
 }
 function numField(id, label, v) { return '<label class="field">' + label + '<input id="' + id + '" inputmode="decimal" value="' + esc(String(v).replace('.', ',')) + '" data-input="targets"></label>'; }
@@ -1132,7 +1132,19 @@ document.addEventListener('visibilitychange', () => {
 updateNet();
 render();
 Timer.resume();
+/* Mise à jour automatique : dès qu'une nouvelle version est en ligne, l'appli se recharge toute seule. */
+const APP_VERSION = '3';
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  navigator.serviceWorker.register('sw.js').catch(e => console.warn('SW', e));
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading || S.currentWorkout && Timer.iv) return; // pas pendant un repos en cours
+    reloading = true; location.reload();
+  });
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 30 * 60000);
+  }).catch(e => console.warn('SW', e));
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

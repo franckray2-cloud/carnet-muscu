@@ -1,6 +1,6 @@
 /* Service worker : l'appli marche hors ligne.
    Stratégie : on sert d'abord la version en cache (rapide à la salle), puis on la met à jour en arrière-plan. */
-const CACHE = 'carnet-muscu-v3';
+const CACHE = 'carnet-muscu-v4';
 const IMG_CACHE = 'carnet-muscu-img';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
@@ -37,6 +37,11 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       const key = req.mode === 'navigate' ? './index.html' : req;
+      // La page elle-même : on essaie d'abord internet (2 s max) pour avoir la dernière version
+      if (req.mode === 'navigate') {
+        const fresh = await Promise.race([fetch(req).then(r => (r && r.ok ? r : null)).catch(() => null), new Promise(r => setTimeout(() => r(null), 2000))]);
+        if (fresh) { cache.put(key, fresh.clone()); return fresh; }
+      }
       const cached = await cache.match(key, { ignoreSearch: true });
       const network = fetch(req).then(res => {
         if (res && res.ok) cache.put(key, res.clone());
