@@ -81,9 +81,28 @@ const Prices = {
     return this.get(S, id, store) / (it.pack * it.m[1] / 100) * 20;
   },
   ranking(S) {
-    return PRICE_ITEMS.filter(it => it.m && it.m[1] >= 3 && !['riz', 'pain', 'banane', 'legumes'].includes(it.id))
+    const low = ['riz', 'pain', 'banane', 'legumes'];
+    return PRICE_ITEMS.filter(it => it.m && it.m[1] >= 3 && !low.includes(it.id) && !low.includes(it.alt))
       .map(it => ({ it, cost: this.per20(S, it.id), grams: 20 / (it.m[1] / 100) }))
       .sort((a, b) => a.cost - b.cost);
+  }
+};
+
+/* ---------- Mes produits : remplacements et exclusions ---------- */
+const Swaps = {
+  altsOf(base) { return PRICE_ITEMS.filter(it => it.alt === base); },
+  bases() { return PRICE_ITEMS.filter(it => !it.alt && !it.owned && this.altsOf(it.id).length); },
+  resolve(S, base) {
+    const C = S.courses, chosen = C.swap[base];
+    if (chosen && chosen !== base && !C.exclude[chosen] && itemById(chosen)) return chosen;
+    if (C.exclude[base]) { const a = this.altsOf(base).find(x => !C.exclude[x.id]); if (a) return a.id; }
+    return base;
+  },
+  convert(g, a, b) {
+    if (!a.m || !b.m) return g;
+    const idx = { p: 1, c: 2, k: 0 }[b.keep];
+    if (idx == null || !b.m[idx]) return g;
+    return g * a.m[idx] / b.m[idx];
   }
 };
 
@@ -169,6 +188,18 @@ const Groceries = {
       if (best.nh) tot.hache = (tot.hache || 0) + best.nh * H;
     }
 
+    // Mes produits : remplace un produit de base par celui choisi (ou par une alternative s'il est exclu)
+    const baseOf = {};
+    Object.keys(tot).forEach(id => {
+      const to = Swaps.resolve(S, id);
+      if (to === id) return;
+      const a = itemById(id), b = itemById(to);
+      const g = Swaps.convert(tot[id], a, b);
+      delete tot[id];
+      tot[to] = (tot[to] || 0) + g;
+      baseOf[to] = id;
+    });
+
     const lines = [];
     PRICE_ITEMS.forEach(it => {
       if (it.owned) return;
@@ -186,7 +217,7 @@ const Groceries = {
         use = total;
       }
       const price = Prices.get(S, it.id);
-      lines.push({ id: it.id, it, need: total, packs, use, have, price, cost: packs * price });
+      lines.push({ id: it.id, base: baseOf[it.id] || it.alt || it.id, it, need: total, packs, use, have, price, cost: packs * price });
     });
 
     const res = { N, nCrous, crous, whey, W, eco: !!opts.eco, lines, trimmed: [] };
@@ -200,8 +231,8 @@ const Groceries = {
     const T = S.targets, N = res.N;
     const cut = (ids, macro, excess, minPerDay) => {
       ids.forEach(id => {
-        const l = res.lines.find(x => x.id === id);
-        if (!l || excess <= 0) return;
+        const l = res.lines.find(x => x.id === id || x.base === id);
+        if (!l || excess <= 0 || !l.it.m) return;
         const per = l.it.m[macro === 'c' ? 2 : 3] / 100;
         const room = Math.max(0, l.use - (minPerDay[id] || 0) * N);
         const g = Math.min(room, excess * N / per);
@@ -264,7 +295,7 @@ const Groceries = {
 /* ---------- Plan cuisine (plaque + micro-ondes) ---------- */
 const CookPlan = {
   build(res) {
-    const N = res.N, use = id => { const l = res.lines.find(x => x.id === id); return l ? l.use : 0; };
+    const N = res.N, use = id => res.lines.filter(x => x.id === id || x.base === id).reduce((a, l) => a + l.use, 0);
     const per = id => use(id) / N;
     const r5 = x => Math.round(x / 5) * 5, r10 = x => Math.round(x / 10) * 10;
     const boxes = N + (N - res.nCrous); // dîners + midis sans CROUS
@@ -273,18 +304,19 @@ const CookPlan = {
     const huile = use('huile') / boxes;
     // Protéine de chaque boîte
     const prot = [];
+    const nm = id => { const l = res.lines.find(x => x.id === id || x.base === id); return l ? l.it.n.replace(/\s*\(.*\)$/, '').toLowerCase() : id; };
     const pushProt = (id, label, n) => { const g = use(id); if (g > 0 && n > 0) prot.push({ id, label, n, g: g / n }); };
     if (res.eco) {
       const nP = use('poulet') ? Math.max(1, Math.round(use('poulet') / 150)) : 0;
-      pushProt('poulet', 'poulet', Math.min(nP, boxes));
-      pushProt('lentilles', 'lentilles (poids sec)', boxes - Math.min(nP, boxes));
+      pushProt('poulet', nm('poulet'), Math.min(nP, boxes));
+      pushProt('lentilles', nm('lentilles') + (nm('lentilles').startsWith('lentilles') ? ' (poids sec)' : ' (égouttés)'), boxes - Math.min(nP, boxes));
     } else {
       const gP = use('poulet'), gH = use('hache');
       let nPoulet = gP + gH ? Math.round(boxes * gP / (gP + gH)) : 0;
       if (gP && !nPoulet) nPoulet = 1;
       if (gH && nPoulet === boxes && boxes > 1) nPoulet = boxes - 1;
-      pushProt('poulet', 'poulet (poids cru)', nPoulet);
-      pushProt('hache', 'steak haché', boxes - nPoulet);
+      pushProt('poulet', nm('poulet') + ' (poids cru)', nPoulet);
+      pushProt('hache', nm('hache'), boxes - nPoulet);
       if (use('lentilles')) prot.push({ id: 'lentilles', label: 'lentilles en plus (poids sec)', n: boxes, g: use('lentilles') / boxes, extra: true });
     }
     const eggsDay = use('oeufs') / 55 / N;

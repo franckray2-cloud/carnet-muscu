@@ -1,9 +1,10 @@
 /* Service worker : l'appli marche hors ligne.
    Stratégie : on sert d'abord la version en cache (rapide à la salle), puis on la met à jour en arrière-plan. */
-const CACHE = 'carnet-muscu-v2';
+const CACHE = 'carnet-muscu-v3';
+const IMG_CACHE = 'carnet-muscu-img';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/data.js', './js/courses-data.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/courses.js', './js/app-courses.js', './js/app.js',
+  './js/exercises.js', './js/data.js', './js/courses-data.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/courses.js', './js/app-courses.js', './js/app-seance.js', './js/app-meals.js', './js/app-coach.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
 
@@ -13,7 +14,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== IMG_CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -22,6 +23,16 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Photos d'exercices : gardées en cache après le premier affichage (consultables à la salle sans réseau)
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('free-exercise-db')) {
+    e.respondWith(caches.open(IMG_CACHE).then(async cache => {
+      const hit = await cache.match(req);
+      if (hit) return hit;
+      try { const res = await fetch(req); if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone()); return res; }
+      catch (err) { return new Response('', { status: 504 }); }
+    }));
+    return;
+  }
   if (url.origin !== location.origin) return; // Gemini, Open Food Facts : toujours en direct
   e.respondWith(
     caches.open(CACHE).then(async cache => {

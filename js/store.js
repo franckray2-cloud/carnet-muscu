@@ -19,7 +19,11 @@ function defaultState() {
     firstWorkoutDate: null,
     lastAdjust: null,
     planning: defaultPlanning(),
-    courses: defaultCourses()
+    courses: defaultCourses(),
+    programV: 2,
+    ideas: [],             // demandes de mise à jour notées par le coach pour Claude
+    chat: [],              // conversation avec le coach IA
+    gainer: deepCopy(DEFAULT_GAINER)
   };
 }
 
@@ -27,6 +31,8 @@ function defaultCourses() {
   return {
     store: 'lidl', budget: 30, coefs: deepCopy(DEFAULT_COEFS),
     stock: {},          // produits secs déjà à Lyon { id: true }
+    swap: {},           // produit choisi à la place d'un produit de base { base: autre }
+    exclude: {},        // produits que je n'aime pas { id: true }
     prices: {},         // prix saisis { magasin: { id: prix } }
     priceDates: {},
     bought: {}, boughtWeek: '', parisBought: {},
@@ -42,6 +48,12 @@ function migrate(s) {
   out.settings = Object.assign({}, d.settings, s.settings || {});
   out.targets = Object.assign({}, d.targets, s.targets || {});
   if (!out.program || !out.program.sessions) out.program = d.program;
+  // v2 : méthode 3 × 6-10 lourd, repos 3 min 30 / 2 min 30
+  if (!(s.programV >= 2)) applyHeavyScheme(out.program);
+  out.programV = 2;
+  if (!Array.isArray(out.ideas)) out.ideas = [];
+  if (!Array.isArray(out.chat)) out.chat = [];
+  out.gainer = Object.assign({}, d.gainer, s.gainer || {});
   ['workouts', 'meals', 'weights'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   if (!out.supplements || typeof out.supplements !== 'object') out.supplements = {};
   const pl = s.planning || {};
@@ -55,7 +67,7 @@ function migrate(s) {
   out.courses.coefs = Object.assign({}, d.courses.coefs, co.coefs || {});
   out.courses.crous = Object.assign({}, d.courses.crous);
   Object.keys(d.courses.crous).forEach(k => { out.courses.crous[k] = Object.assign({}, d.courses.crous[k], (co.crous || {})[k] || {}); });
-  ['stock', 'prices', 'priceDates', 'bought', 'parisBought', 'days', 'crousDays'].forEach(k => {
+  ['stock', 'swap', 'exclude', 'prices', 'priceDates', 'bought', 'parisBought', 'days', 'crousDays'].forEach(k => {
     if (!out.courses[k] || typeof out.courses[k] !== 'object') out.courses[k] = {};
   });
   return out;

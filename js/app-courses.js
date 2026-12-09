@@ -113,7 +113,7 @@ function renderCourses() {
   h += budgetBanner(r);
 
   // a) Stock de Lyon
-  const stockItems = PRICE_ITEMS.filter(it => it.kind === 'stock' && !it.owned);
+  const stockItems = PRICE_ITEMS.filter(it => it.kind === 'stock' && !it.owned && !it.alt).map(it => itemById(Swaps.resolve(S, it.id))).filter(it => it.kind === 'stock');
   h += '<div class="card"><h2>a) Stock de Lyon</h2><p class="muted small" style="margin-top:-6px">Produits secs qui restent sur place. Coche ce que tu as déjà : l’appli n’ajoute que ce qui manque.</p>' +
     '<div class="stock-grid">' + stockItems.map(it => '<label class="chip-check"><input type="checkbox" data-change="stock" data-id="' + it.id + '"' + (C.stock[it.id] ? ' checked' : '') + '><span>' + esc(it.n) + '</span></label>').join('') + '</div>';
   h += linesHtml(res, 'stock') + '</div>';
@@ -137,7 +137,9 @@ function renderCourses() {
     '<button class="btn" data-act="cook-plan"><span class="ico">👨‍🍳</span>Plan cuisine</button>' +
     '<button class="btn ghost" data-act="prot-rank"><span class="ico">🥇</span>Protéines les moins chères</button>' +
     '<button class="btn ghost" data-act="receipt"><span class="ico">🧾</span>Photo du ticket</button>' +
-    '<button class="btn ghost" data-act="price-list"><span class="ico">🏷️</span>Prix</button></div>' +
+    '<button class="btn ghost" data-act="price-list"><span class="ico">🏷️</span>Prix</button>' +
+    '<button class="btn ghost" data-act="my-products"><span class="ico">🔁</span>Mes produits</button>' +
+    '<button class="btn ghost" data-act="recipes"><span class="ico">🍳</span>Recettes</button></div>' +
     '<div class="spacer"></div><button class="btn ghost block small" data-act="price-barcode">🔍 Prix par code-barres (Open Prices)</button></div>';
   return h;
 }
@@ -506,3 +508,56 @@ const COURSES_CHANGE = {
     } catch (e) { toast(e.message); }
   }
 };
+
+
+/* ---------- Mes produits (remplacements, je n'aime pas) ---------- */
+function openMyProducts() {
+  const C = S.courses;
+  let h = '<h2>🔁 Mes produits</h2><p class="muted small" style="margin-top:-6px">Choisis ce que tu préfères acheter. L’appli recalcule les quantités pour garder les mêmes protéines (ou glucides). « Je n’aime pas » retire un produit de toutes les listes.</p>';
+  Swaps.bases().forEach(b => {
+    const cur = Swaps.resolve(S, b.id);
+    const opts = [b].concat(Swaps.altsOf(b.id));
+    h += '<div class="recipe"><div class="muted small">À la place de : ' + esc(b.n) + '</div>' + opts.map(it =>
+      '<div class="item-row"><label class="grow" style="display:flex;gap:8px;align-items:center"><input type="radio" name="sw-' + b.id + '" data-change="swap" data-base="' + b.id + '" data-id="' + it.id + '"' + (cur === it.id ? ' checked' : '') + (C.exclude[it.id] ? ' disabled' : '') + ' style="width:auto;min-height:0">' +
+      '<span class="' + (C.exclude[it.id] ? 'excl' : '') + '">' + esc(it.n) + '<br><span class="muted small">' + esc(it.packLabel) + ' · ' + eur(Prices.get(S, it.id)) + (it.m && it.m[1] >= 5 ? ' · ' + eur(Prices.per20(S, it.id)) + ' / 20 g prot.' : '') + '</span></span></label>' +
+      '<button class="btn small ' + (C.exclude[it.id] ? '' : 'ghost') + '" data-act="exclude" data-id="' + it.id + '">' + (C.exclude[it.id] ? 'Exclu ✕' : 'Je n’aime pas') + '</button></div>').join('') + '</div>';
+  });
+  h += '<div class="sheet-actions"><button class="btn" data-act="close-sheet">Terminé</button></div>';
+  const y = $('#sheet').scrollTop;
+  openSheet(h);
+  $('#sheet').scrollTop = y;
+}
+
+/* ---------- Recettes ---------- */
+function recipeAvailable(r, res) {
+  const C = S.courses;
+  const have = id => (res && res.lines.some(l => l.id === id || l.base === id)) || C.stock[id] || (itemById(id) && itemById(id).owned) || Swaps.resolve(S, id) !== id && C.stock[Swaps.resolve(S, id)];
+  return r.needs.every(id => id === 'epices' || id === 'huile' ? true : have(id));
+}
+function openRecipes(all) {
+  const { w } = coursesWeek();
+  const res = w ? coursesResult(w).chosen : null;
+  const excluded = r => r.needs.some(id => S.courses.exclude[id]);
+  let list = RECIPES.filter(r => !excluded(r));
+  const ok = list.filter(r => recipeAvailable(r, res));
+  if (!all) list = ok.length ? ok : list;
+  let h = '<h2>🍳 Recettes plaque + micro-ondes</h2><div class="seg"><button data-act="recipes" class="' + (all ? '' : 'on') + '">Avec ma liste (' + ok.length + ')</button><button data-act="recipes" data-all="1" class="' + (all ? 'on' : '') + '">Toutes (' + RECIPES.filter(r => !excluded(r)).length + ')</button></div>';
+  list.forEach((r, k) => {
+    const idx = RECIPES.indexOf(r);
+    h += '<details class="recipe"><summary><b>' + esc(r.n) + '</b> <span class="muted small">· ' + esc(r.t) + '</span><div class="macros">' + macroLine(r) + '</div></summary>' +
+      '<div class="small"><b>Ingrédients (1 portion)</b><ul class="tips">' + r.ing.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><b>Étapes</b><ol>' + r.steps.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>' +
+      '<button class="btn small block" data-act="recipe-eat" data-i="' + idx + '">+ Ajouter à mes repas du jour</button></details>';
+  });
+  h += '<div class="sheet-actions"><button class="btn" data-act="close-sheet">Fermer</button></div>';
+  openSheet(h);
+}
+
+Object.assign(COURSES_ACT, {
+  'my-products': () => openMyProducts(),
+  'exclude': el => { const C = S.courses, id = el.dataset.id; if (C.exclude[id]) delete C.exclude[id]; else C.exclude[id] = true; save(); render(); openMyProducts(); },
+  'recipes': el => openRecipes(!!el.dataset.all),
+  'recipe-eat': el => { const r = RECIPES[+el.dataset.i]; ui.mealDate = todayKey(); openMealForm({ name: r.n, k: r.k, p: r.p, c: r.c, f: r.f, source: 'recette' }); }
+});
+Object.assign(COURSES_CHANGE, {
+  'swap': el => { const C = S.courses; if (el.dataset.id === el.dataset.base) delete C.swap[el.dataset.base]; else C.swap[el.dataset.base] = el.dataset.id; save(); render(); openMyProducts(); }
+});

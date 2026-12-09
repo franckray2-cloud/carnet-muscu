@@ -75,3 +75,78 @@ const PARIS_TIPS = [
   'Pain et fromage à table, un dessert : ce sont des calories faciles.',
   'Préviens tes parents que tu es en prise de masse : plus de féculents, de la viande, des œufs.'
 ];
+
+/* Produits de remplacement (Mes produits) : alt = produit de base remplacé ;
+   keep = ce qu'on garde identique en convertissant (p : protéines, c : glucides, k : calories, g : même poids). */
+PRICE_ITEMS.push(
+  { id: 'dinde',      n: 'Escalopes de dinde',              kind: 'frais', aisle: 'Boucherie',        pack: 500, packLabel: '500 g', price: 4.99, m: [105, 23, 0, 1.2], alt: 'poulet', keep: 'p' },
+  { id: 'hachepb',    n: 'Viande hachée porc-bœuf',         kind: 'frais', aisle: 'Boucherie',        pack: 500, packLabel: '500 g', price: 3.49, m: [215, 18, 0, 16], alt: 'hache', keep: 'p' },
+  { id: 'sardines',   n: 'Sardines à l’huile (lot de 4)',   kind: 'stock', aisle: 'Conserves',        pack: 400, packLabel: '4 × 100 g égouttées', price: 4.29, m: [210, 24, 0, 13], alt: 'thon', keep: 'p' },
+  { id: 'maquereau',  n: 'Maquereaux (lot de 3)',           kind: 'stock', aisle: 'Conserves',        pack: 360, packLabel: '3 × 120 g', price: 3.49, m: [190, 18, 2, 12], alt: 'thon', keep: 'p' },
+  { id: 'semoule',    n: 'Semoule de blé',                  kind: 'stock', aisle: 'Épicerie salée',   pack: 1000, packLabel: '1 kg', price: 1.19, m: [360, 12, 72, 1.5], alt: 'pates', keep: 'c' },
+  { id: 'pdt',        n: 'Pommes de terre',                 kind: 'frais', aisle: 'Fruits et légumes', pack: 2000, packLabel: 'sac de 2 kg', price: 1.99, m: [77, 2, 17, 0.1], alt: 'riz', keep: 'c' },
+  { id: 'patate',     n: 'Patates douces',                  kind: 'frais', aisle: 'Fruits et légumes', pack: 1000, packLabel: '1 kg', price: 2.49, m: [86, 1.6, 20, 0.1], alt: 'riz', keep: 'c' },
+  { id: 'poischiches', n: 'Pois chiches (conserve)',        kind: 'stock', aisle: 'Conserves',        pack: 265, packLabel: '400 g (265 g égouttés)', price: 0.79, m: [140, 7.5, 16, 2.5], alt: 'lentilles', keep: 'p' },
+  { id: 'haricots',   n: 'Haricots rouges (conserve)',      kind: 'stock', aisle: 'Conserves',        pack: 250, packLabel: '400 g (250 g égouttés)', price: 0.75, m: [115, 8, 13, 0.5], alt: 'lentilles', keep: 'p' },
+  { id: 'cacahuetes', n: 'Cacahuètes grillées',             kind: 'stock', aisle: 'Petit-déjeuner',   pack: 500, packLabel: '500 g', price: 2.29, m: [600, 26, 10, 49], alt: 'pb', keep: 'k' },
+  { id: 'amandes',    n: 'Amandes',                         kind: 'stock', aisle: 'Petit-déjeuner',   pack: 200, packLabel: '200 g', price: 2.79, m: [600, 21, 8, 52], alt: 'pb', keep: 'k' },
+  { id: 'pommes',     n: 'Pommes',                          kind: 'frais', aisle: 'Fruits et légumes', pack: 150, packLabel: 'à l’unité, ≈ 1,49 € le kg', price: 0.22, m: [52, 0.3, 12, 0.2], unit: [150, 'pomme', 'pommes'], alt: 'banane', keep: 'c' },
+  { id: 'laitdemi',   n: 'Lait demi-écrémé',                kind: 'frais', aisle: 'Crèmerie et œufs', pack: 1000, packLabel: '1 L', price: 0.99, m: [46, 3.3, 4.8, 1.6], unit: [1000, 'L', 'L'], alt: 'lait', keep: 'g' },
+  { id: 'baguette',   n: 'Baguette',                        kind: 'frais', aisle: 'Boulangerie',      pack: 250, packLabel: '1 baguette', price: 0.45, m: [270, 9, 55, 1.5], alt: 'pain', keep: 'c' },
+  { id: 'wraps',      n: 'Tortillas de blé (×8)',           kind: 'frais', aisle: 'Boulangerie',      pack: 320, packLabel: '8 tortillas', price: 1.29, m: [310, 8.5, 52, 7], unit: [40, 'tortilla', 'tortillas'], alt: 'pain', keep: 'c' },
+  { id: 'brocolis',   n: 'Brocolis surgelés',               kind: 'frais', aisle: 'Surgelés',         pack: 1000, packLabel: '1 kg', price: 1.79, m: [30, 3, 3, 0.5], alt: 'legumes', keep: 'g' },
+  { id: 'hverts',     n: 'Haricots verts surgelés',         kind: 'frais', aisle: 'Surgelés',         pack: 1000, packLabel: '1 kg', price: 1.49, m: [30, 2, 4, 0.2], alt: 'legumes', keep: 'g' }
+);
+
+/* Recettes plaque + micro-ondes. needs = produits nécessaires (id de base ou de remplacement).
+   Valeurs pour 1 portion. */
+const RECIPES = [
+  { n: 'Bowl poulet, riz, légumes', needs: ['poulet', 'riz', 'legumes', 'huile'], k: 670, p: 45, c: 86, f: 15, t: '20 min · plaque',
+    ing: ['150 g de poulet cru', '100 g de riz (sec)', '150 g de légumes surgelés', '1 c. à s. d’huile, épices'],
+    steps: ['Fais cuire le riz (eau bouillante salée, 10-12 min).', 'Coupe le poulet en dés, fais-le dorer 6-8 min à la poêle avec l’huile et les épices.', 'Ajoute les légumes surgelés 5 min.', 'Mélange avec le riz. Se garde 3 jours en boîte au frigo.'] },
+  { n: 'Poulet curry crémeux', needs: ['poulet', 'riz', 'fb', 'epices'], k: 745, p: 52, c: 90, f: 18, t: '20 min · plaque',
+    ing: ['150 g de poulet cru', '100 g de riz (sec)', '100 g de fromage blanc', '1 c. à c. de curry, 1 c. à s. d’huile'],
+    steps: ['Cuire le riz.', 'Dore le poulet en dés avec l’huile et le curry.', 'Hors du feu, ajoute le fromage blanc (sinon il tranche) et mélange.', 'Sers sur le riz.'] },
+  { n: 'Pâtes au steak haché et légumes', needs: ['pates', 'hache', 'legumes'], k: 660, p: 39, c: 94, f: 13, t: '15 min · plaque',
+    ing: ['120 g de pâtes (sèches)', '1 steak haché (100 g)', '150 g de légumes surgelés', '1 c. à c. d’huile'],
+    steps: ['Cuire les pâtes.', 'Émiette le steak dans la poêle, fais-le cuire 5 min.', 'Ajoute les légumes 5 min, sale, poivre.', 'Mélange avec les pâtes.'] },
+  { n: 'Pâtes au thon', needs: ['pates', 'thon', 'huile'], k: 650, p: 44, c: 86, f: 13, t: '12 min · plaque',
+    ing: ['120 g de pâtes (sèches)', '1 boîte de thon (112 g égoutté)', '1 c. à s. d’huile', 'épices'],
+    steps: ['Cuire les pâtes.', 'Égoutte, ajoute le thon émietté, l’huile et les épices.', 'Option : 1 c. à s. de fromage blanc pour la sauce.'] },
+  { n: 'Omelette 4 œufs + tartines', needs: ['oeufs', 'pain'], k: 535, p: 34, c: 32, f: 29, t: '8 min · plaque',
+    ing: ['4 œufs', '2 tranches de pain', '1 c. à c. d’huile'],
+    steps: ['Bats les œufs avec sel et poivre.', 'Poêle chaude avec l’huile, verse, cuis 3-4 min.', 'Plie en deux, sers avec le pain.'] },
+  { n: 'Œufs brouillés au micro-ondes', needs: ['oeufs'], k: 315, p: 28, c: 2, f: 21, t: '3 min · micro-ondes',
+    ing: ['4 œufs', 'sel, poivre'],
+    steps: ['Bats les œufs dans un bol.', '1 min au micro-ondes, mélange.', 'Encore 30 s à 1 min jusqu’à la cuisson voulue.'] },
+  { n: 'Overnight oats protéinés', needs: ['avoine', 'lait', 'whey', 'banane'], k: 715, p: 45, c: 89, f: 19, t: '3 min la veille',
+    ing: ['80 g de flocons d’avoine', '300 ml de lait', '1 dose de whey', '1 banane'],
+    steps: ['Le soir, mélange avoine, whey et lait dans une boîte.', 'Ferme et laisse au frigo pour la nuit.', 'Le matin : ajoute la banane coupée. Froid ou 1 min au micro-ondes.'] },
+  { n: 'Riz sauté aux œufs (façon cantonais)', needs: ['riz', 'oeufs', 'legumes', 'huile'], k: 740, p: 31, c: 87, f: 28, t: '15 min · plaque',
+    ing: ['100 g de riz (sec), cuit la veille si possible', '3 œufs', '150 g de légumes surgelés', '1 c. à s. d’huile'],
+    steps: ['Poêle chaude avec l’huile : légumes 4 min.', 'Pousse sur le côté, brouille les œufs.', 'Ajoute le riz cuit, mélange 3 min à feu vif. Sauce soja si tu en as.'] },
+  { n: 'Dhal de lentilles express', needs: ['lentilles', 'riz', 'epices'], k: 630, p: 28, c: 97, f: 12, t: '25 min · plaque',
+    ing: ['100 g de lentilles (sèches)', '60 g de riz', '1 c. à c. de curry', '1 c. à s. d’huile'],
+    steps: ['Rince les lentilles, couvre d’eau (3 fois leur volume), cuis 20 min avec le curry.', 'Cuis le riz à côté.', 'Ajoute l’huile, sale, sers ensemble.'] },
+  { n: 'Fromage blanc avoine banane', needs: ['fb', 'avoine', 'banane', 'pb'], k: 575, p: 31, c: 66, f: 20, t: '2 min · collation',
+    ing: ['250 g de fromage blanc', '50 g de flocons d’avoine', '1 banane', '1 c. à s. de beurre de cacahuète'],
+    steps: ['Mélange tout dans un bol.', 'Parfait le soir avant de dormir.'] },
+  { n: 'Shake maison (prise de masse)', needs: ['lait', 'whey', 'avoine', 'banane', 'pb'], k: 930, p: 55, c: 105, f: 34, t: '3 min · shaker',
+    ing: ['500 ml de lait entier', '1 dose de whey', '80 g de flocons d’avoine (mixés ou fins)', '1 banane écrasée', '1 c. à s. de beurre de cacahuète'],
+    steps: ['Sans mixeur : avoine fine + banane bien écrasée à la fourchette.', 'Tout dans le shaker, secoue 30 s.'] },
+  { n: 'Tartines au thon', needs: ['pain', 'thon', 'fb'], k: 415, p: 41, c: 46, f: 6, t: '5 min',
+    ing: ['3 tranches de pain', '1 boîte de thon', '2 c. à s. de fromage blanc', 'poivre, paprika'],
+    steps: ['Mélange le thon et le fromage blanc.', 'Tartine sur le pain grillé.'] },
+  { n: 'Steaks hachés et pommes de terre', needs: ['hache', 'pdt', 'legumes'], k: 620, p: 53, c: 76, f: 12, t: '15 min · micro-ondes + plaque',
+    ing: ['2 steaks hachés', '400 g de pommes de terre', '150 g de légumes surgelés'],
+    steps: ['Pommes de terre lavées, piquées à la fourchette, 8-10 min au micro-ondes (couvertes).', 'Steaks 3 min de chaque côté à la poêle.', 'Légumes 5 min à la poêle ou au micro-ondes.'] },
+  { n: 'Dinde et semoule', needs: ['dinde', 'semoule', 'legumes'], k: 640, p: 45, c: 92, f: 9, t: '12 min · plaque',
+    ing: ['150 g de dinde', '100 g de semoule (sèche)', '150 g de légumes surgelés', '1 c. à c. d’huile'],
+    steps: ['Semoule : même volume d’eau bouillante, couvre 5 min, égraine.', 'Dinde en lamelles dorée 6 min.', 'Ajoute les légumes 5 min et sers sur la semoule.'] },
+  { n: 'Wraps poulet', needs: ['wraps', 'poulet', 'fb'], k: 620, p: 50, c: 70, f: 14, t: '12 min · plaque',
+    ing: ['2 tortillas', '150 g de poulet', '60 g de fromage blanc', 'épices'],
+    steps: ['Poulet en lamelles avec épices, 6-8 min à la poêle.', 'Fromage blanc sur les tortillas, poulet, roule.'] },
+  { n: 'Tartines sardines', needs: ['sardines', 'pain'], k: 520, p: 33, c: 45, f: 22, t: '3 min',
+    ing: ['1 boîte de sardines', '3 tranches de pain'],
+    steps: ['Écrase les sardines à la fourchette avec un peu de leur huile.', 'Tartine sur le pain.'] }
+];

@@ -15,7 +15,7 @@ function ex(id, sets, repMin, repMax, rest, muscles, variants, note) {
 }
 
 function buildDefaultProgram() {
-  return {
+  return applyHeavyScheme({
     rotation: ['push', 'pull', 'legs', 'upper'],
     sessions: {
       push: { name: 'Push', exercises: [
@@ -87,7 +87,7 @@ function buildDefaultProgram() {
           [v('Reverse pec deck'), v('Face pull'), v('Oiseau haltères', 'weight', 1)])
       ] }
     }
-  };
+  });
 }
 
 /* Aliments : valeurs pour 100 g (kcal, prot, gluc, lip). unit = portion pratique en grammes. */
@@ -147,3 +147,9 @@ const SNACKS = [
 const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-3-flash-preview', 'gemini-flash-latest'];
 
 const TYPE_LABELS = { weight: 'Charge', assisted: 'Assisté', bodyweight: 'Poids du corps' };
+
+/* Mass gainer (valeurs de l'étiquette Mutant Mass Extreme 2500 : 1 dose = 4 mesures = 285 g, dans l'eau).
+   À vérifier sur ton pot et à corriger dans Programme → Compléments. */
+const DEFAULT_GAINER = { name: 'Mutant Mass Extreme 2500', doseG: 285, k: 1070, p: 30, c: 230, f: 5, milkMl: 500 };
+const MILK_100 = { k: 46, p: 3.3, c: 4.8, f: 1.6 }; // lait demi-écrémé
+const WHEY_DOSE = { g: 30, k: 117, p: 23.4, c: 2.1, f: 1.8 };

@@ -38,7 +38,8 @@ const Gemini = {
 
   async generate(state, parts, opts) {
     opts = opts || {};
-    const body = { contents: [{ role: 'user', parts }], generationConfig: { temperature: 0.4 } };
+    const body = { contents: opts.contents || [{ role: 'user', parts }], generationConfig: { temperature: opts.temperature != null ? opts.temperature : 0.4 } };
+    if (opts.system) body.systemInstruction = { parts: [{ text: opts.system }] };
     if (opts.schema) {
       body.generationConfig.responseMimeType = 'application/json';
       body.generationConfig.responseSchema = opts.schema;
@@ -116,6 +117,64 @@ const Gemini = {
       'J’ai de la whey. Propose 3 idées simples et pas chères (aliments de supermarché français), adaptées à l’heure, avec pour chacune les quantités et les valeurs approximatives (kcal, P, G, L). ' +
       'Réponds en français, en texte simple sans markdown, une idée par paragraphe.' }]);
   }
+};
+
+/* ---------- Repas en photo, avec questions si doute ---------- */
+const MEAL_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    nom: { type: 'STRING' },
+    aliments: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+      nom: { type: 'STRING' }, grammes: { type: 'NUMBER' }, kcal: { type: 'NUMBER' },
+      proteines: { type: 'NUMBER' }, glucides: { type: 'NUMBER' }, lipides: { type: 'NUMBER' }
+    }, required: ['nom', 'grammes', 'kcal', 'proteines', 'glucides', 'lipides'] } },
+    confiance: { type: 'NUMBER' },
+    questions: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+      question: { type: 'STRING' }, choix: { type: 'ARRAY', items: { type: 'STRING' } }
+    }, required: ['question', 'choix'] } },
+    explication: { type: 'STRING' },
+    conseil: { type: 'STRING' }
+  },
+  required: ['nom', 'aliments', 'confiance', 'questions', 'explication', 'conseil']
+};
+
+Gemini.analyzeMealQA = async function (state, imageB64, description, answers, final) {
+  const t = state.targets;
+  let txt = 'Tu es un nutritionniste du sport très précis. Analyse ce repas (photo et/ou description). ' +
+    'Identifie chaque aliment séparément, estime son poids en grammes (cuit, tel que dans l’assiette) et ses valeurs. ' +
+    'Pense aux éléments cachés qui comptent beaucoup : huile ou beurre de cuisson, sauce, fromage, sucre, taille réelle de l’assiette. ' +
+    'Contexte : ' + profileText(state) + ' ; cibles du jour ' + t.kcal + ' kcal, ' + t.prot + ' g protéines. ' +
+    'confiance = ta confiance de 0 à 100 sur le total des calories. ' +
+    'explication = 1 à 2 phrases en français : ce que tu vois et sur quoi tu t’es basé. ' +
+    'conseil = une phrase utile pour la prise de masse. nom = 2 à 5 mots en français. ';
+  if (final) txt += 'Ne pose AUCUNE question (questions = liste vide) : donne ta meilleure estimation. ';
+  else txt += 'Si un doute change le total de plus de 10 % (quantité, cuisson, sauce, ingrédient incertain, boisson), pose 1 à 3 questions courtes en français, chacune avec 2 à 4 choix de réponse courts et concrets (ex. « 150 g », « 250 g », « 350 g »). Sinon, questions = liste vide. ';
+  if (description) txt += '\nDescription donnée : ' + description;
+  if (answers && answers.length) txt += '\nRéponses à tes questions précédentes :\n' + answers.map(a => '- ' + a.q + ' → ' + a.a).join('\n') + '\nN’en pose plus sur ces points.';
+  const parts = [{ text: txt }];
+  if (imageB64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: imageB64 } });
+  return this.generate(state, parts, { schema: MEAL_SCHEMA, temperature: 0.2 });
+};
+
+/* ---------- Coach IA (conversation) ---------- */
+const COACH_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    reponse: { type: 'STRING' },
+    actions: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+      type: { type: 'STRING', enum: ['remplacer_exercice', 'modifier_exercice', 'ajouter_exercice', 'supprimer_exercice', 'modifier_objectifs', 'idee_claude'] },
+      seance: { type: 'STRING' }, exercice_id: { type: 'STRING' }, nom: { type: 'STRING' },
+      series: { type: 'NUMBER' }, reps_min: { type: 'NUMBER' }, reps_max: { type: 'NUMBER' }, repos_s: { type: 'NUMBER' },
+      muscles: { type: 'STRING' }, kcal: { type: 'NUMBER' }, proteines: { type: 'NUMBER' }, glucides: { type: 'NUMBER' }, lipides: { type: 'NUMBER' },
+      texte: { type: 'STRING' }, pourquoi: { type: 'STRING' }
+    }, required: ['type', 'pourquoi'] } }
+  },
+  required: ['reponse', 'actions']
+};
+
+Gemini.coachChat = async function (state, system, history) {
+  const contents = history.map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+  return this.generate(state, null, { contents, system, schema: COACH_SCHEMA, temperature: 0.5 });
 };
 
 /* Réduit une photo (max 1024 px) et renvoie le base64 JPEG sans préfixe. */

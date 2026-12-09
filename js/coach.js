@@ -74,6 +74,15 @@ const Coach = {
       n = Math.max(0, n);
       return { load: n, kind: 'down', text: 'Sous ' + def.repMin + ' reps deux fois de suite à ' + fmtNum(L) + ' ' + unit + ' : redescends à ' + fmtNum(n) + ' ' + unit + ' (≈ −10 %).' };
     }
+    const rirs = last.sets.map(s => s.rir).filter(r => r != null);
+    if (rirs.length === last.sets.length && rirs.every(r => r >= 3) && setsL.every(s => s.reps >= def.repMin)) {
+      if (type === 'assisted') {
+        const n = Math.max(0, this.roundStep(L - step, step));
+        return { load: n, kind: 'up', text: 'Il te restait 3 reps ou plus partout : trop facile, baisse l’assistance à ' + fmtNum(n) + ' kg.' };
+      }
+      const n = this.roundStep(L + step, step);
+      return { load: n, kind: 'up', text: 'Il te restait 3 reps ou plus partout : trop facile, monte à ' + fmtNum(n) + ' ' + unit + '.' };
+    }
     const lastReps = last.sets.map(s => s.reps).join('/');
     return { load: L, kind: 'keep', text: 'Garde ' + fmtNum(L) + ' ' + unit + ' et ajoute des reps (la dernière fois : ' + lastReps + ', objectif ' + def.repMax + ' partout).' };
   },
@@ -113,9 +122,9 @@ const Coach = {
   phase(state) {
     const first = state.firstWorkoutDate;
     if (!first || daysBetween(first, todayKey()) < 21) {
-      return { early: true, text: 'Les 3 premières semaines : enlève la dernière série de chaque exercice, garde 2-3 reps en réserve.' };
+      return { early: true, text: 'Les 3 premières semaines : 3 séries, mais garde 2 reps en réserve pour apprendre le mouvement. Ensuite tu pourras aller à l’échec sur la dernière série.' };
     }
-    return { early: false, text: '1-2 reps en réserve sur les gros mouvements, 0-1 sur l’isolation.' };
+    return { early: false, text: 'Lourd : 1 rep en réserve sur les 2 premières séries, la dernière jusqu’à l’échec (sans casser la technique).' };
   },
 
   nextSessionKey(state) {
