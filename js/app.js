@@ -1,6 +1,7 @@
 /* Carnet muscu — interface. */
 'use strict';
 
+const APP_VERSION = '3';
 let S = Store.load();
 const ui = {
   tab: localStorage.getItem('cm-tab') || 'seance',
@@ -1133,7 +1134,6 @@ updateNet();
 render();
 Timer.resume();
 /* Mise à jour automatique : dès qu'une nouvelle version est en ligne, l'appli se recharge toute seule. */
-const APP_VERSION = '3';
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const hadController = !!navigator.serviceWorker.controller;
   let reloading = false;
