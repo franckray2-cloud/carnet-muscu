@@ -161,7 +161,17 @@ const EX_LIB_RAW = {
   'Relevés de jambes suspendu':            ['abdos', 'Hanging_Leg_Raise', 'bodyweight', 2.5],
   'Machine abdos':                         ['abdos', 'Ab_Crunch_Machine', 'weight', 2.5],
   'Roue abdominale':                       ['abdos', 'Ab_Roller', 'bodyweight', 2.5],
-  'Crunch inversé':                        ['abdos', 'Reverse_Crunch', 'bodyweight', 2.5]
+  'Crunch inversé':                        ['abdos', 'Reverse_Crunch', 'bodyweight', 2.5],
+  /* Ajouts : au moins une alternative par type de matériel quand c'est possible */
+  'Pompes pieds surélevés':                ['pecHaut', 'Decline_Push-Up', 'bodyweight', 2.5],
+  'Pompes piquées':                        ['epaule', null, 'bodyweight', 2.5],
+  'Dips aux barres parallèles':            ['tri', 'Parallel_Bar_Dip', 'bodyweight', 2.5, ['triceps', 'chest']],
+  'Pompes serrées':                        ['tri', 'Push-Ups_-_Close_Triceps_Position', 'bodyweight', 2.5],
+  'Rowing inversé':                        ['dosH', 'Inverted_Row', 'bodyweight', 2.5],
+  'Pull-over barre EZ':                    ['pullover', 'Bent-Arm_Barbell_Pullover', 'weight', 2.5],
+  'Presse à cuisses unilatérale':          ['quads', 'Leg_Press', 'weight', 5],
+  'Mollets unilatéral haltère':            ['mollets', 'Standing_Dumbbell_Calf_Raise', 'weight', 2],
+  'Relevés de jambes chaise romaine':      ['abdos', 'Knee_Hip_Raise_On_Parallel_Bars', 'bodyweight', 2.5]
 };
 
 const EX_LIB = {};
@@ -187,7 +197,8 @@ const ExLib = {
       sec: g ? g.s.filter(m => !((e && e.prim) || g.p).includes(m)) : [],
       tips: (e && e.tip ? [e.tip] : []).concat(g ? g.tips : []),
       compound: g ? g.c : false,
-      imgs: e ? [EX_IMG_BASE + e.img + '/0.jpg', EX_IMG_BASE + e.img + '/1.jpg'] : []
+      imgs: e && e.img ? [EX_IMG_BASE + e.img + '/0.jpg', EX_IMG_BASE + e.img + '/1.jpg'] : [],
+      eq: this.eq(name), stretch: this.stretch(name), guide: (typeof EX_GUIDES !== 'undefined' && EX_GUIDES[name]) || null
     };
   },
   alternatives(def) {
@@ -197,7 +208,25 @@ const ExLib = {
     return names;
   },
   isCompound(def) { const gk = this.groupOf(def); return gk ? EX_GROUPS[gk].c : false; },
-  restFor(def) { return this.isCompound(def) ? 210 : 150; },
+  restFor(def) { return this.isCompound(def) ? 150 : 90; },
+  /* Type de matériel : machine | poulie | halteres | barre | pdc (poids du corps) */
+  eq(name) {
+    const g = typeof EX_GUIDES !== 'undefined' && EX_GUIDES[name];
+    if (g && g.eq) return g.eq;
+    const n = name.toLowerCase();
+    if (/smith|machine|presse|pec deck|hack|leg curl|leg extension|assist/.test(n)) return 'machine';
+    if (/poulie|face pull|tirage|crunch poulie/.test(n)) return 'poulie';
+    if (/haltère|goblet/.test(n)) return 'halteres';
+    if (/barre|ez|t-bar/.test(n)) return 'barre';
+    return 'pdc';
+  },
+  /* Étirement du muscle sous charge : 2 = fort, 1 = moyen, 0 = faible */
+  stretch(name) { const g = typeof EX_GUIDES !== 'undefined' && EX_GUIDES[name]; return g && g.st != null ? g.st : 1; },
+  /* Gros exercice lourd en charge libre (barre, haltères) : on garde 1-2 reps en réserve */
+  heavyFree(name, def) {
+    const e = EX_LIB[name], gk = e ? e.g : (def ? this.groupOf(def) : null);
+    return !!(gk && EX_GROUPS[gk].c && ['barre', 'halteres'].includes(this.eq(name)));
+  },
   ytUrl(name) { return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(name + ' exécution musculation'); },
   usesBar(name) { return /barre|smith/i.test(name) && !/poulie|EZ/i.test(name) || /barre EZ/i.test(name); }
 };
@@ -265,14 +294,5 @@ function musclesText(info) {
   return (p.length ? '<b>' + p.join(', ') + '</b>' : '') + (s.length ? ' <span class="muted">· aussi : ' + s.join(', ') + '</span>' : '');
 }
 
-/* Méthode choisie : 3 séries de 6 à 10 reps, très lourd.
-   Repos : 3 min 30 sur les gros exercices (polyarticulaires), 2 min 30 sur les petits (isolation). */
-const HEAVY = { sets: 3, repMin: 6, repMax: 10, restBig: 210, restSmall: 150 };
-function applyHeavyScheme(program) {
-  Object.values(program.sessions).forEach(sess => sess.exercises.forEach(e => {
-    e.sets = HEAVY.sets; e.repMin = HEAVY.repMin; e.repMax = HEAVY.repMax;
-    e.rest = ExLib.isCompound(e) ? HEAVY.restBig : HEAVY.restSmall;
-    if (/superset/i.test(e.note || '')) e.note = '';
-  }));
-  return program;
-}
+const EQ_LABELS = { machine: 'Machine guidée', poulie: 'Poulie', halteres: 'Haltères', barre: 'Barre', pdc: 'Poids du corps' };
+const EQ_ICONS = { machine: '⚙️', poulie: '🪢', halteres: '🏋️', barre: '➖', pdc: '🤸' };

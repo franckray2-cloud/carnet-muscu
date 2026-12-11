@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 3, cache `carnet-muscu-v5`). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit.
+Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 4, cache `carnet-muscu-v6`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -12,7 +12,21 @@ Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 3, ca
   - le reste du temps : chez mes parents à Paris, salle Fitness Park Malakoff.
 - J'utilise un **iPhone**. L'appli est installée sur l'écran d'accueil (PWA).
 - **Je ne connais rien au code.** Explique-moi tout simplement, en français, sans jargon. Pose-moi des questions quand c'est flou (avec des choix à cliquer si possible), fais des recherches quand c'est utile, puis code.
-- Ma méthode d'entraînement, que l'appli doit respecter : **toujours 3 séries par exercice, 6 à 10 reps, très lourd**. Repos de 3 min 30 sur les gros exercices et de 2 min 30 sur l'isolation. 4 séances par semaine en rotation Push → Pull → Legs → Upper.
+- Mes règles d'entraînement (tirées de la recherche, validées le 11 décembre 2026), que l'appli doit respecter :
+  - **3 séries** par exercice de base.
+  - **Reps** :
+    - gros exercices poly-articulaires : 6-10 ;
+    - machines poly-articulaires : 6-10 ou 8-12 ;
+    - isolation : 8-12 (curls, triceps, leg curl, écartés) ou 10-15 (élévations latérales, face pull, oiseau / reverse pec deck, mollets, abdos, leg extension).
+  - **Repos** : 2 min 30 à 3 min sur les gros exercices (150-180 s), 1 min 30 sur l'isolation (90 s).
+  - **Effort** :
+    - 1-2 reps en réserve à la barre et aux haltères lourds (développé couché, soulevé de terre roumain, développé militaire…) ;
+    - échec autorisé sur la dernière série aux machines et aux poulies ;
+    - 2 reps en réserve partout pendant les 3 premières semaines (jusqu'au 24 décembre 2026).
+  - **Priorité** : milieu d'épaule (faisceau latéral), 12 à 16 séries par semaine. Au maximum 10-11 séries par muscle dans une même séance.
+  - **Jambes** : déjà développées, entretien seulement (ne pas augmenter leur volume).
+  - **Durée** : 1 h 15 - 1 h 30 par séance, échauffement compris. Préférer les exercices qui étirent le muscle sous charge.
+  - **Séances** : 4 par semaine en rotation Push → Pull → Legs → Upper, plus une 5e facultative « Bras & Épaules » quand les 4 sont faites dans la semaine (du lundi au dimanche).
 - Compléments : créatine tous les jours, whey, et bientôt le gainer **Mutant Mass Extreme 2500**.
 
 ## 2. Où est le code, comment publier
@@ -37,15 +51,16 @@ Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 3, ca
 | `styles.css` | Thème sombre, mobile d'abord. Variables CSS (`--mp`, `--ms`, `--mb`, `--mbody` pour les couleurs des muscles), cartes, `#sheet.tall` (86vh, pour le coach) |
 | `sw.js` | Service worker : hors ligne. Fichiers de l'appli servis depuis le cache puis mis à jour en arrière-plan ; la page elle-même passe d'abord par le réseau (2 s max). Photos d'exercices (cdn.jsdelivr.net) en cache permanent `carnet-muscu-img`. Gemini et Open Food Facts toujours en direct |
 | `manifest.webmanifest` + `icons/` | Installation sur l'écran d'accueil |
-| `js/exercises.js` | Bibliothèque d'exercices, schéma des muscles (SVG), méthode lourde |
-| `js/data.js` | Programme par défaut, aliments, collations, cibles, gainer, whey, modèles Gemini |
+| `js/exercises.js` | Bibliothèque d'exercices, schéma des muscles (SVG), type de matériel (`ExLib.eq`), étirement (`ExLib.stretch`), `heavyFree` |
+| `js/guides.js` | Fiches coach de **tous** les exercices (`EX_GUIDES`) : matériel, étirement (0-2), réglages, placement, mouvement, erreurs. Fixe aussi les paliers réels (machines guidées : 5 kg). Doit être chargé juste après `exercises.js` |
+| `js/data.js` | Programme par défaut v3 (`buildDefaultProgram`, `PROGRAM_V = 3`, 4 séances + « Bras & Épaules » + versions B), aliments, collations, cibles, gainer, whey, modèles Gemini |
 | `js/courses-data.js` | Planning Lyon/Paris, CROUS, magasins, base de prix, produits de remplacement, recettes |
 | `js/store.js` | État, sauvegarde `localStorage`, migration, export/import, petites fonctions dates/nombres |
 | `js/coach.js` | Coach « automatique » sans IA : suggestion de charge, comparaison des séances, poids et ajustement des calories |
 | `js/gemini.js` | Tous les appels à l'API Gemini |
 | `js/courses.js` | Logique des courses : planning, prix, remplacements, générateur de liste, plan cuisine |
 | `js/app-courses.js` | Écran Courses et réglages du planning et des courses |
-| `js/app-seance.js` | Fiche exercice, bouton « Changer », calculateur de disques |
+| `js/app-seance.js` | Fiche exercice (coach), « Changer » rangé par matériel, vérification des séries (`setIssues`), « Salle bondée », « Envie de changer » (version B), calculateur de disques |
 | `js/app-meals.js` | Photo de repas avec questions, détail aliment par aliment, compléments (créatine, whey, gainer), rappel calories |
 | `js/app-coach.js` | Coach IA en conversation, actions applicables, « Demandes pour Claude » |
 | `js/app.js` | Cœur de l'interface : rendu des onglets, séance en cours, minuteur, repas, progrès, programme, actions, démarrage, service worker |
@@ -56,7 +71,7 @@ Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 3, ca
 - État global `S` (dans `app.js`), sauvegardé avec `save()`. État d'interface non sauvegardé : `ui`.
 - Rendu : chaque onglet a une fonction `renderXxx()` qui renvoie du HTML sous forme de texte, puis `render()` l'injecte dans `#view`. Toujours échapper les textes avec `esc()`.
 - Événements par délégation : les boutons ont `data-act="nom"`, les champs `data-input="nom"`, les listes et cases à cocher `data-change="nom"`. Les actions sont rangées dans des objets fusionnés au démarrage :
-  `Object.assign(ACT, COURSES_ACT, SEANCE_ACT, MEAL_ACT, COACH_ACT)`, `Object.assign(INPUT, SEANCE_INPUT, MEAL_INPUT, COACH_INPUT)`, `Object.assign(CHANGE, COURSES_CHANGE)`.
+  `Object.assign(ACT, COURSES_ACT, SEANCE_ACT, MEAL_ACT, COACH_ACT)`, `Object.assign(INPUT, SEANCE_INPUT, MEAL_INPUT, COACH_INPUT)`, `Object.assign(CHANGE, COURSES_CHANGE, SEANCE_CHANGE)`.
 - Feuilles modales : `openSheet(html)` et `closeSheet()`. Messages courts : `toast(texte)`.
 - Nombres affichés à la française avec `fmtNum()`, saisis avec `parseNum()` (accepte la virgule). Dates au format `'AAAA-MM-JJ'` (`todayKey()`, `addDays()`, `fmtDate()`).
 
@@ -67,13 +82,15 @@ S = {
   settings: { geminiKey, geminiModel },
   targets: { kcal 3600, prot 180, fat 110, carb 470, startWeight 81, targetWeight 90,
              startDate '2026-12-04', months 8, milestones [84, 87, 90] },
-  program: { rotation ['push','pull','legs','upper'],
-             sessions: { push|pull|legs|upper: { name, exercises: [
+  program: { rotation ['push','pull','legs','upper'], optional ['bras'],
+             sessions: { push|pull|legs|upper|bras: { name, exercises: [
                { id, sets, repMin, repMax, rest (s), muscles, note,
-                 variants: [{ name, type 'weight'|'assisted'|'bodyweight', step (kg) }] } ] } } },
-  workouts: [{ id, date, startedAt, endedAt, sessionKey, sessionName,
+                 variants: [{ name, type 'weight'|'assisted'|'bodyweight', step (kg) }] } ] } },
+             b: { push|pull|legs|upper: [ exercices de la version B, même format ] } },
+  workouts: [{ id, date, startedAt, endedAt, sessionKey, sessionName, version 'A'|'B',
                exercises: [{ exId, name, type, step, repMin, repMax, setsTarget, rest,
-                             sets: [{ load, reps, rir? }] }], summary }],
+                             sets: [{ load, reps, rir? }] }],
+               summary: [{ name, type, sets, prevSets, status, nextSug { kind, target, reason, rangeChanged }, next }] }],
   currentWorkout: null | séance en cours (avec timerEnd pour reprendre le minuteur),
   meals: [{ id, date, time, name, k, p, c, f, items?, advice?, source? }],
   supplements: { 'AAAA-MM-JJ': { creatine: true, ... } },
@@ -82,13 +99,14 @@ S = {
   planning: { weeks: [{ id, start, end, note }], overrides: { date: 'lyon'|'paris' }, gyms: { lyon, paris } },
   courses: { store, budget, coefs, stock, swap, exclude, prices, priceDates, bought, boughtWeek,
              parisBought, crous {leger, normal, copieux}, wheyDoses, eco, days, crousDays },
-  programV: 2, ideas: [ textes pour Claude ], chat: [ messages du coach ],
+  programV: 3, ideas: [ textes pour Claude ], chat: [ messages du coach ],
   gainer: { name, doseG 285, k 1070, p 30, c 230, f 5, milkMl 500 }
 }
 ```
 
 - La première variante (`variants[0]`) est l'exercice « principal ». Les autres sont les alternatives.
-- `migrate()` dans `store.js` complète les anciennes sauvegardes. **Tout nouveau champ doit y être ajouté**, sinon l'appli peut planter chez moi avec mes données existantes. Pour changer le programme de tout le monde, utiliser `programV` (c'est comme ça que la méthode 3 × 6-10 a été appliquée).
+- `migrate()` dans `store.js` complète les anciennes sauvegardes. **Tout nouveau champ doit y être ajouté**, sinon l'appli peut planter chez moi avec mes données existantes. Pour changer le programme de tout le monde, augmenter `PROGRAM_V` (data.js).
+- Avec `programV` 3, `upgradeProgram()` remplace l'ancien programme par le nouveau. Les anciens exercices du même mouvement et de la même séance sont ajoutés en alternatives. L'historique est rangé par **nom d'exercice** : charges et records sont conservés.
 - Export JSON sans la clé Gemini ; l'import vérifie le fichier puis le passe dans `migrate()`.
 - **Mes données ne sont que sur mon téléphone.** Ne jamais changer la clé `carnet-muscu-v1` ni casser la compatibilité.
 
@@ -97,30 +115,45 @@ S = {
 ### 🏋️ Séance
 
 - **Avant la séance :**
-  - prochaine séance de la rotation (on peut en choisir une autre) et salle du jour selon Lyon/Paris ;
-  - liste des exercices avec muscles, séries × reps, repos et charge conseillée ;
-  - conseils d'échauffement, bandeau « Lundi tu es à Lyon », rappel calories.
+  - prochaine séance de la rotation (on peut en choisir une autre parmi les 4) et salle du jour ;
+  - liste des exercices avec muscles, séries × reps et repos ;
+  - bouton **👥 Salle bondée** : pour chaque exercice qui n'est pas déjà aux haltères ou à la poulie, propose l'alternative aux haltères ou à la poulie qui étire le mieux. On décoche ce qu'on veut garder, puis « Commencer ». L'historique reste rangé par exercice réellement fait ;
+  - bouton **🔀 Envie de changer** : version B de la séance (`program.b`), mêmes muscles, autres exercices. Si l'une des 2 dernières séances du même type était déjà en B, un message explique que la progression vient de la répétition (au maximum 1 fois sur 3). La séance est enregistrée avec `version: 'B'` ;
+  - carte **🎁 Séance bonus « Bras & Épaules »** : seulement quand Push, Pull, Legs et Upper sont faites dans la semaine du lundi au dimanche (`rotationDoneThisWeek`). Elle n'entre pas dans la rotation ;
+  - bandeau de phase : jusqu'au 24 décembre, 2 reps en réserve partout ; ensuite, 1-2 reps en réserve en charge libre lourde, échec sur la dernière série aux machines et poulies.
 - **Pendant la séance, pour chaque exercice :**
-  - photo miniature et bouton ⓘ, qui ouvre la fiche : schéma du corps avec les muscles principaux et secondaires colorés, 2 photos, conseils techniques, lien de recherche YouTube, record ;
-  - bouton **↻ Changer** : choisir une alternative du même groupe de mouvement, juste pour aujourd'hui ou « pour toujours », ce qui la met en premier dans le programme ;
-  - la dernière fois (date, charges × reps) et la **suggestion du coach** ;
-  - **séries d'approche 🔥** (50 / 70 / 85 % de la charge) sur les gros exercices, tant qu'aucune série n'est validée ;
-  - lignes kg / reps pré-remplies, bouton ✔︎ pour valider, ce qui lance le **minuteur de repos** (bip et vibration à la fin, −15 s / +30 s / Passer) ;
-  - après chaque série validée, **RIR** (« Il t'en restait : 0 / 1 / 2 / 3+ ») ;
-  - + série / − série, et **🏋️ Disques** pour les exercices à la barre (barre de 20 kg ; disques 25 / 20 / 15 / 10 / 5 / 2,5 / 1,25 par côté) ;
-  - chrono de séance en mm:ss, nombre de séries validées.
-- **Fin de séance :** résumé exercice par exercice (▲ Progrès / = Identique / ▼ En baisse / ★ Première fois), consigne pour la prochaine fois, bouton « ✨ Bilan par Gemini ». Bouton « Abandonner » qui n'enregistre rien.
-- **Types d'exercice :**
-  - `weight` : charge en kg ;
-  - `assisted` : assistance, qui doit baisser quand je progresse (tractions et dips assistés) ;
-  - `bodyweight` : poids du corps avec lest.
-- **Suggestion de charge** (`Coach.suggest`, sans IA) :
-  - première fois : choisir une charge qui permet 6-10 reps ;
-  - toutes les séries au haut de la fourchette : on monte d'un palier ;
-  - sous le minimum deux séances de suite : on baisse d'environ 10 % ;
+  - photo, ⓘ (fiche coach), **↻ Changer**, muscles, la dernière fois ;
+  - carte **« Aujourd'hui »** avant les séries, puis **« Prochaine fois »** quand toutes les séries sont validées : charge × fourchette, verdict ⬆️ MONTER / ➡️ GARDER / ⬇️ BAISSER, et la raison en une phrase ;
+  - ligne 🎯 d'effort (`Coach.effort`) ;
+  - séries d'approche 🔥, kg / reps, ✔︎, minuteur, RIR (0 / 1 / 2 / 3+), ± série, 🏋️ Disques.
+- **Vérification de chaque série** (`setIssues`) : si quelque chose cloche, l'appli affiche « 🤔 On vérifie ? » avec des gros boutons « Oui c'est bon » / « Corriger » (et « Oui, et X kg à la série suivante » quand c'est utile). Elle vérifie :
+  - une charge à 0 sur un exercice avec poids ;
+  - plus de ±30 % d'écart avec la dernière fois (et « un zéro en trop ? » au-delà de ×5) ;
+  - une charge énorme sans historique ;
+  - des reps ≥ max + 3 (trop léger : propose de monter) ou ≤ min − 3 (trop lourd : propose d'alléger) ;
+  - une grosse chute de reps à la même charge ;
+  - un RIR « 3+ » alors que les reps sont sous le minimum.
+- **Fiche exercice (ⓘ)** :
+  - badge du matériel (Machine guidée / Poulie / Haltères / Barre / Poids du corps) et « 🧲 étire bien le muscle » ;
+  - schéma des muscles ;
+  - ⚙️ Réglages, 🧍 Placement, ▶️ Le mouvement, ⚠️ Erreurs fréquentes ;
+  - photos ;
+  - 🎯 Dans ton programme (séries, reps, repos, effort) ;
+  - YouTube, record.
+- **↻ Changer** : alternatives du même mouvement, rangées par matériel. Les groupes et les exercices qui étirent le plus passent en premier. Choix « Aujourd'hui » ou « Pour toujours » (marche aussi pour la version B).
+- **Fin de séance** : résumé (▲ / = / ▼ / ★) avec la carte « Prochaine fois » de chaque exercice, et « ✨ Bilan par Gemini ».
+- **Types d'exercice** :
+  - `weight` : charge ;
+  - `assisted` : assistance, moins = progrès ;
+  - `bodyweight` : lest.
+- **Suggestion de charge** (`Coach.suggest` → `suggestFrom`, double progression, palier réel de l'exercice) :
+  - **fourchette changée** depuis la dernière fois : charge recalculée à partir du 1RM estimé (Epley), ramenée au milieu de la nouvelle fourchette et arrondie au palier inférieur, avec « 🔄 Nouvelle fourchette : charge recalculée ». Les séances faites avec l'ancienne fourchette ne comptent pas comme « sous le minimum » ;
+  - toutes les séries au haut de la fourchette : on monte d'un palier (pour l'assistance, on baisse) ;
   - RIR ≥ 3 partout : trop facile, on monte ;
-  - sinon : on garde la charge et on ajoute des reps.
-- **Bandeau de phase :** pendant les 3 premières semaines, garder 2 reps en réserve ; ensuite, dernière série jusqu'à l'échec.
+  - sous le minimum **une** fois : on garde (« ça arrive ») ;
+  - sous le minimum **deux** séances de suite : on baisse d'un palier, ou d'environ 10 % si on est très en dessous ;
+  - séries manquantes : on garde ;
+  - sinon : on garde et on ajoute des reps.
 
 ### 🍽️ Repas
 
@@ -200,52 +233,83 @@ S = {
   - tirage vertical, rowing, pull-over, arrière d'épaule ;
   - curl biceps, curl marteau ;
   - squat/presse, leg extension, soulevé de terre roumain, leg curl, mollets, abdos.
-- **Environ 115 exercices** (`EX_LIB_RAW`) : `nom → [groupe, photo, type, palier, muscles principaux, astuce]`. Les alternatives d'un exercice sont les autres exercices du même groupe.
+- **115 exercices** (`EX_LIB_RAW`) : `nom → [groupe, photo (ou null), type, palier, muscles principaux, astuce]`. Les alternatives d'un exercice sont les autres exercices du même groupe. Le 11 décembre 2026, 9 exercices ont été ajoutés pour couvrir plus de types de matériel : pompes pieds surélevés, pompes piquées (sans photo), dips aux barres parallèles, pompes serrées, rowing inversé, pull-over barre EZ, presse à cuisses unilatérale, mollets unilatéral haltère, relevés de jambes chaise romaine.
+- **Chaque exercice a une fiche dans `js/guides.js`**. Tout nouvel exercice doit en recevoir une avec `G(nom, matériel, étirement, réglages, placement, [étapes], [[erreur, correction]])`.
+- Paliers : haltères 2 kg (1 kg pour les élévations et l'oiseau), barre et Smith 2,5 kg, machines guidées 5 kg, poulies 2,5 kg (modifiables dans Programme).
 - Photos : base libre de droits « free-exercise-db » sur jsdelivr.
 - Fonctions de `ExLib` :
   - `get`, `info`, `alternatives` ;
-  - `isCompound` (gros exercice ou non), `restFor` (210 s pour un gros exercice, 150 s pour l'isolation) ;
+  - `isCompound` (gros exercice ou non), `restFor` (150 s pour un gros exercice, 90 s pour l'isolation) ;
+  - `eq` (type de matériel), `stretch` (étirement 0-2), `heavyFree` (gros exercice à la barre ou aux haltères) ;
   - `ytUrl` (lien de recherche YouTube), `usesBar` (exercice à la barre).
 - `bodyMapSvg()` dessine le schéma du corps, de face et de dos.
-- `HEAVY = { sets 3, repMin 6, repMax 10, restBig 210, restSmall 150 }` ; `applyHeavyScheme(program)` applique la méthode à tout le programme.
+- `EQ_LABELS` et `EQ_ICONS` : libellés et icônes du matériel. L'ancienne méthode lourde (`HEAVY`, `applyHeavyScheme`) a été supprimée.
 
-### Programme par défaut (après application de la méthode lourde : 3 × 6-10)
+### Programme par défaut (v3, validé le 11 décembre 2026)
 
-- **Push :**
-  - développé couché barre ;
-  - développé incliné haltères ;
-  - développé militaire haltères assis ;
-  - élévations latérales poulie basse ;
-  - écarté poulie vis-à-vis ;
-  - extension triceps au-dessus de la tête poulie ;
-  - extension triceps corde.
-- **Pull :**
-  - tirage vertical prise large ;
-  - rowing poitrine appuyée machine ;
-  - tirage horizontal poulie prise serrée ;
-  - pull-over poulie haute corde ;
-  - face pull ;
-  - curl incliné haltères ;
-  - curl marteau.
-- **Legs :**
-  - presse à cuisses ;
-  - soulevé de terre roumain barre ;
-  - leg curl assis ;
-  - leg extension ;
-  - mollets à la presse ;
-  - crunch poulie ;
-  - élévations latérales haltères.
-- **Upper :**
-  - chest press machine ;
-  - tractions assistées ;
-  - rowing haltère un bras ;
-  - élévations latérales machine ;
-  - dips assistés ;
-  - curl bayesian poulie ;
-  - barre au front EZ ;
-  - reverse pec deck.
+Repos : 180 s pour le développé couché barre, la presse et le soulevé de terre roumain ; 150 s pour les autres gros exercices ; 90 s pour l'isolation.
 
-(Mon programme réel peut différer : je peux le modifier dans l'appli ou via le coach.)
+- **Push** (≈ 1 h 13) :
+  - développé couché barre 3 × 6-10 ;
+  - développé incliné haltères 3 × 6-10 ;
+  - développé militaire haltères assis 3 × 6-10 ;
+  - élévations latérales poulie basse **4** × 10-15 ;
+  - écarté poulie vis-à-vis 3 × 8-12 ;
+  - extension triceps au-dessus de la tête poulie 3 × 8-12 ;
+  - extension triceps corde 3 × 8-12.
+- **Pull** (≈ 1 h 10) :
+  - tirage vertical prise large 3 × 6-10 ;
+  - rowing poitrine appuyée machine 3 × 8-12 ;
+  - tirage horizontal poulie prise serrée 3 × 8-12 ;
+  - élévations latérales haltères 3 × 10-15 (elles remplacent le pull-over, qui reste en alternative) ;
+  - face pull 3 × 10-15 ;
+  - curl incliné haltères 3 × 8-12 ;
+  - curl marteau 3 × 8-12.
+- **Legs** (entretien, ≈ 1 h 08) :
+  - presse à cuisses 3 × 6-10 ;
+  - soulevé de terre roumain barre 3 × 6-10 ;
+  - leg curl assis 3 × 8-12 ;
+  - leg extension 3 × 10-15 ;
+  - mollets à la presse 3 × 10-15 ;
+  - crunch poulie 3 × 10-15 ;
+  - élévations latérales machine 3 × 10-15.
+- **Upper** (≈ 1 h 24) :
+  - chest press machine 3 × 8-12 ;
+  - tractions assistées 3 × 6-10 ;
+  - rowing haltère un bras 3 × 8-12 ;
+  - élévations latérales machine 3 × 10-15 ;
+  - dips assistés 3 × 6-10 ;
+  - curl bayesian poulie 3 × 8-12 ;
+  - barre au front EZ 3 × 8-12 ;
+  - reverse pec deck 3 × 10-15.
+- **Bras & Épaules** (facultative, ≈ 50 min) :
+  - élévations latérales haltères 3 × 10-15 ;
+  - oiseau haltères 3 × 10-15 ;
+  - curl pupitre machine 3 × 8-12 ;
+  - extension nuque haltère 3 × 8-12 ;
+  - curl corde poulie prise marteau 3 × 8-12 ;
+  - extension triceps barre droite poulie 3 × 8-12.
+- **Versions B** :
+  - **Push B** : développé couché haltères, développé incliné Smith, shoulder press machine, élévations latérales haltères (4 séries), pec deck, extension nuque haltère, extension triceps barre droite poulie ;
+  - **Pull B** : tractions assistées, rowing haltères banc incliné, rowing machine, élévations latérales machine, reverse pec deck, curl bayesian poulie, curl corde poulie prise marteau ;
+  - **Legs B** : hack squat, soulevé de terre roumain haltères, leg curl allongé, leg extension unilatéral, mollets debout machine, relevés de jambes chaise romaine, élévations latérales poulie basse ;
+  - **Upper B** : développé Smith, tirage vertical prise neutre, rowing poulie unilatéral, élévations latérales haltères, dips machine, curl haltères debout, extension triceps poulie haute, face pull.
+
+**Volume par semaine** (séries directes) :
+
+| Muscle | 4 séances | Avec la 5e |
+|---|---|---|
+| Milieu d'épaule | 13 | 16 |
+| Pecs | 12 | 12 |
+| Dos | 15 | 15 |
+| Triceps | 12 | 18 |
+| Biceps | 9 | 15 |
+| Arrière d'épaule | 6 | 9 |
+| Jambes | 6 séries par muscle | 6 séries par muscle |
+
+Pas de supersets : chaque séance tient en moins de 1 h 30.
+
+(Mon programme réel peut différer : je peux le modifier dans l'appli ou via le coach. Les versions B ne se modifient pas encore dans l'onglet Programme.)
 
 ## 6. Intelligence artificielle (Gemini, `js/gemini.js`)
 
@@ -268,7 +332,9 @@ S = {
 - Les valeurs du gainer (285 g = 1070 kcal pour une dose de 4 mesures) viennent de l'étiquette trouvée en ligne. Je dois les vérifier sur mon pot quand je l'aurai acheté (Programme → Compléments).
 - Les prix des courses sont des estimations Lidl, à corriger avec mes tickets.
 - iPhone : pas de vraies notifications (d'où l'astuce avec Raccourcis). Le minuteur peut être mis en pause par iOS si l'écran se verrouille ; il se recale au retour dans l'appli.
-- Le texte du bandeau de phase parle encore des « 3 premières semaines » : à vérifier qu'il colle toujours à ma méthode.
+- Les fiches coach sont génériques : les machines de Fitness Park varient selon les marques.
+- Les paliers des machines (5 kg) peuvent ne pas correspondre à ta salle : corrige-les dans Programme.
+- Les versions B et la séance « Bras & Épaules » ne s'éditent pas encore dans l'onglet Programme : la séance bonus s'y édite, pas les versions B.
 - Les données ne sont que dans le téléphone : il faut exporter une sauvegarde régulièrement.
 - Le 11 décembre 2026, un bug a été corrigé : l'appli plantait au démarrage si elle s'ouvrait sur l'onglet Programme (`APP_VERSION` était utilisée avant d'être déclarée).
 
@@ -287,6 +353,14 @@ S = {
    - rappel calories ;
    - mise à jour automatique de l'appli.
 4. Correctif : plantage au démarrage sur l'onglet Programme.
+5. Version 4 (11 décembre 2026), onglet Séance et programme :
+   - nouveau programme v3 (règles de la recherche, épaules en priorité, jambes en entretien) ;
+   - charge recalculée quand la fourchette change ;
+   - carte « Prochaine fois » avec verdict ;
+   - vérification des séries ;
+   - fiches coach pour les 115 exercices, alternatives rangées par matériel, 9 nouveaux exercices ;
+   - « Salle bondée », « Envie de changer » (versions B), séance bonus « Bras & Épaules » ;
+   - nouvelles consignes d'effort ; coach IA mis à jour avec ces règles.
 
 ## 9. Comment je veux qu'on travaille pour la suite
 

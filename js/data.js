@@ -14,80 +14,112 @@ function ex(id, sets, repMin, repMax, rest, muscles, variants, note) {
   return { id, sets, repMin, repMax, rest, muscles, variants, note: note || '' };
 }
 
+/* Variante tirée de la bibliothèque (type et palier réels de l'exercice). */
+function lv(name) { const e = EX_LIB[name]; return v(name, e ? e.type : 'weight', e ? e.step : 2.5); }
+/* Exercice : nom principal, séries, reps, repos ; les alternatives viennent de la bibliothèque (bouton « Changer »). */
+function px(id, name, sets, repMin, repMax, rest, alts) {
+  const e = EX_LIB[name], g = e ? EX_GROUPS[e.g] : null;
+  const muscles = g ? (e.prim || g.p).map(m => MUSCLE_LABELS[m]).join(', ') : '';
+  return ex(id, sets, repMin, repMax, rest, muscles, [lv(name)].concat((alts || []).map(lv)));
+}
+
+/* Programme v3 (décembre 2026), règles tirées de la recherche :
+   gros exercices 6-10, machines poly-articulaires 8-12, isolation 8-12 ou 10-15 ;
+   repos 2 min 30-3 min (gros) / 1 min 30 (isolation) ; épaules (faisceau latéral) en priorité ;
+   jambes en entretien. */
+const PROGRAM_V = 3;
 function buildDefaultProgram() {
-  return applyHeavyScheme({
+  return {
     rotation: ['push', 'pull', 'legs', 'upper'],
+    optional: ['bras'],
     sessions: {
       push: { name: 'Push', exercises: [
-        ex('push-1', 4, 6, 8, 180, "pecs, triceps, avant d'épaule",
-          [v('Développé couché barre'), v('Développé couché haltères', 'weight', 2), v('Chest press machine'), v('Développé Smith')]),
-        ex('push-2', 3, 8, 10, 150, 'haut des pecs',
-          [v('Développé incliné haltères', 'weight', 2), v('Développé incliné Smith'), v('Machine développé incliné')]),
-        ex('push-3', 3, 8, 10, 120, "avant d'épaule, triceps",
-          [v('Développé militaire haltères assis', 'weight', 2), v('Shoulder press machine'), v('Développé militaire Smith')]),
-        ex('push-4', 4, 12, 15, 90, 'deltoïde moyen',
-          [v('Élévations latérales poulie basse', 'weight', 1), v('Élévations latérales haltères', 'weight', 1), v('Élévations latérales machine')]),
-        ex('push-5', 3, 12, 15, 90, 'pecs (étirement)',
-          [v('Écarté poulie vis-à-vis'), v('Pec deck'), v('Écarté haltères', 'weight', 2)]),
-        ex('push-6', 3, 10, 12, 90, 'triceps longue portion',
-          [v('Extension triceps au-dessus de la tête poulie'), v('Extension nuque haltère', 'weight', 2), v('Barre au front EZ')]),
-        ex('push-7', 3, 12, 15, 75, 'triceps',
-          [v('Extension triceps corde'), v('Extension triceps barre droite poulie'), v('Dips machine')])
+        px('push-1', 'Développé couché barre', 3, 6, 10, 180, ['Développé couché haltères', 'Chest press machine']),
+        px('push-2', 'Développé incliné haltères', 3, 6, 10, 150, ['Développé incliné Smith', 'Machine développé incliné']),
+        px('push-3', 'Développé militaire haltères assis', 3, 6, 10, 150, ['Shoulder press machine', 'Développé militaire Smith']),
+        px('push-4', 'Élévations latérales poulie basse', 4, 10, 15, 90, ['Élévations latérales haltères', 'Élévations latérales machine']),
+        px('push-5', 'Écarté poulie vis-à-vis', 3, 8, 12, 90, ['Pec deck', 'Écarté haltères']),
+        px('push-6', 'Extension triceps au-dessus de la tête poulie', 3, 8, 12, 90, ['Extension nuque haltère', 'Barre au front EZ']),
+        px('push-7', 'Extension triceps corde', 3, 8, 12, 90, ['Extension triceps barre droite poulie', 'Dips machine'])
       ] },
       pull: { name: 'Pull', exercises: [
-        ex('pull-1', 4, 8, 10, 150, 'grand dorsal',
-          [v('Tirage vertical prise large'), v('Tractions assistées', 'assisted', 5), v('Tirage vertical machine')]),
-        ex('pull-2', 4, 8, 10, 150, 'milieu du dos',
-          [v('Rowing poitrine appuyée machine'), v('Rowing haltères banc incliné', 'weight', 2), v('Rowing T-bar appuyé')]),
-        ex('pull-3', 3, 10, 12, 120, 'dorsaux, rhomboïdes',
-          [v('Tirage horizontal poulie prise serrée'), v('Rowing haltère un bras', 'weight', 2), v('Rowing machine')]),
-        ex('pull-4', 2, 12, 15, 90, 'grand dorsal (étirement)',
-          [v('Pull-over poulie haute corde'), v('Pull-over haltère', 'weight', 2)]),
-        ex('pull-5', 3, 12, 15, 90, "arrière d'épaule",
-          [v('Face pull'), v('Reverse pec deck'), v('Oiseau haltères', 'weight', 1)]),
-        ex('pull-6', 3, 8, 12, 90, 'biceps (étirement)',
-          [v('Curl incliné haltères', 'weight', 2), v('Curl bayesian poulie'), v('Curl pupitre machine')]),
-        ex('pull-7', 3, 10, 12, 75, 'brachial, avant-bras',
-          [v('Curl marteau', 'weight', 2), v('Curl corde poulie prise marteau')])
+        px('pull-1', 'Tirage vertical prise large', 3, 6, 10, 150, ['Tractions assistées', 'Tirage vertical machine']),
+        px('pull-2', 'Rowing poitrine appuyée machine', 3, 8, 12, 150, ['Rowing haltères banc incliné', 'Rowing T-bar appuyé']),
+        px('pull-3', 'Tirage horizontal poulie prise serrée', 3, 8, 12, 150, ['Rowing haltère un bras', 'Rowing machine']),
+        px('pull-8', 'Élévations latérales haltères', 3, 10, 15, 90, ['Élévations latérales poulie basse', 'Élévations latérales machine']),
+        px('pull-5', 'Face pull', 3, 10, 15, 90, ['Reverse pec deck', 'Oiseau haltères']),
+        px('pull-6', 'Curl incliné haltères', 3, 8, 12, 90, ['Curl bayesian poulie', 'Curl pupitre machine']),
+        px('pull-7', 'Curl marteau', 3, 8, 12, 90, ['Curl corde poulie prise marteau'])
       ] },
       legs: { name: 'Legs', exercises: [
-        ex('legs-1', 4, 8, 10, 180, 'quadriceps, fessiers',
-          [v('Presse à cuisses', 'weight', 5), v('Hack squat', 'weight', 5), v('Squat Smith'), v('Goblet squat', 'weight', 2)]),
-        ex('legs-2', 3, 8, 10, 150, 'ischios, fessiers',
-          [v('Soulevé de terre roumain barre'), v('Soulevé de terre roumain haltères', 'weight', 2), v('Extension lombaire 45° lestée', 'bodyweight', 2.5)]),
-        ex('legs-3', 3, 10, 12, 90, 'ischios',
-          [v('Leg curl assis'), v('Leg curl allongé')]),
-        ex('legs-4', 3, 12, 15, 90, 'quadriceps',
-          [v('Leg extension'), v('Fentes bulgares haltères', 'weight', 2)]),
-        ex('legs-5', 4, 10, 15, 75, 'mollets',
-          [v('Mollets à la presse (pause en bas)', 'weight', 5), v('Mollets debout machine'), v('Mollets Smith')]),
-        ex('legs-6', 3, 10, 15, 60, 'abdos',
-          [v('Crunch poulie'), v('Relevés de jambes suspendu', 'bodyweight', 2.5), v('Machine abdos')]),
-        ex('legs-7', 3, 15, 20, 60, 'deltoïde moyen',
-          [v('Élévations latérales haltères', 'weight', 1), v('Élévations latérales machine'), v('Élévations latérales poulie basse', 'weight', 1)])
+        px('legs-1', 'Presse à cuisses', 3, 6, 10, 180, ['Hack squat', 'Squat Smith', 'Goblet squat']),
+        px('legs-2', 'Soulevé de terre roumain barre', 3, 6, 10, 180, ['Soulevé de terre roumain haltères', 'Extension lombaire 45° lestée']),
+        px('legs-3', 'Leg curl assis', 3, 8, 12, 90, ['Leg curl allongé']),
+        px('legs-4', 'Leg extension', 3, 10, 15, 90, ['Leg extension unilatéral']),
+        px('legs-5', 'Mollets à la presse (pause en bas)', 3, 10, 15, 90, ['Mollets debout machine', 'Mollets Smith']),
+        px('legs-6', 'Crunch poulie', 3, 10, 15, 90, ['Relevés de jambes chaise romaine', 'Machine abdos']),
+        px('legs-7', 'Élévations latérales machine', 3, 10, 15, 90, ['Élévations latérales haltères', 'Élévations latérales poulie basse'])
       ] },
       upper: { name: 'Upper', exercises: [
-        ex('upper-1', 4, 8, 10, 150, 'pecs',
-          [v('Chest press machine'), v('Développé couché haltères', 'weight', 2), v('Pompes lestées', 'bodyweight', 2.5)]),
-        ex('upper-2', 4, 8, 10, 150, 'dorsaux',
-          [v('Tractions assistées', 'assisted', 5), v('Tirage vertical prise neutre'), v('Tirage unilatéral poulie')]),
-        ex('upper-3', 3, 10, 12, 120, 'dos',
-          [v('Rowing haltère un bras', 'weight', 2), v('Rowing machine unilatéral'), v('Rowing poulie unilatéral')]),
-        ex('upper-4', 4, 12, 15, 90, 'deltoïde moyen',
-          [v('Élévations latérales machine'), v('Élévations latérales haltères', 'weight', 1), v('Élévations latérales poulie basse', 'weight', 1)]),
-        ex('upper-5', 3, 8, 12, 120, 'triceps, bas des pecs',
-          [v('Dips assistés', 'assisted', 5), v('Développé couché prise serrée'), v('Dips machine')]),
-        ex('upper-6a', 3, 10, 12, 0, 'biceps',
-          [v('Curl bayesian poulie'), v('Curl haltères debout', 'weight', 2)],
-          'Superset : enchaîne directement avec la barre au front, puis 90 s de repos.'),
-        ex('upper-6b', 3, 10, 12, 90, 'triceps',
-          [v('Barre au front EZ'), v('Extension triceps poulie haute')],
-          'Superset avec le curl : 90 s de repos après les deux.'),
-        ex('upper-7', 3, 15, 15, 75, "arrière d'épaule",
-          [v('Reverse pec deck'), v('Face pull'), v('Oiseau haltères', 'weight', 1)])
+        px('upper-1', 'Chest press machine', 3, 8, 12, 150, ['Développé couché haltères', 'Pompes lestées']),
+        px('upper-2', 'Tractions assistées', 3, 6, 10, 150, ['Tirage vertical prise neutre', 'Tirage unilatéral poulie']),
+        px('upper-3', 'Rowing haltère un bras', 3, 8, 12, 150, ['Rowing machine unilatéral', 'Rowing poulie unilatéral']),
+        px('upper-4', 'Élévations latérales machine', 3, 10, 15, 90, ['Élévations latérales haltères', 'Élévations latérales poulie basse']),
+        px('upper-5', 'Dips assistés', 3, 6, 10, 150, ['Développé couché prise serrée', 'Dips machine']),
+        px('upper-6a', 'Curl bayesian poulie', 3, 8, 12, 90, ['Curl haltères debout']),
+        px('upper-6b', 'Barre au front EZ', 3, 8, 12, 90, ['Extension triceps poulie haute']),
+        px('upper-7', 'Reverse pec deck', 3, 10, 15, 90, ['Face pull', 'Oiseau haltères'])
+      ] },
+      bras: { name: 'Bras & Épaules', exercises: [
+        px('bras-1', 'Élévations latérales haltères', 3, 10, 15, 90, ['Élévations latérales poulie basse', 'Élévations latérales machine']),
+        px('bras-2', 'Oiseau haltères', 3, 10, 15, 90, ['Reverse pec deck', 'Oiseau poulie']),
+        px('bras-3', 'Curl pupitre machine', 3, 8, 12, 90, ['Curl pupitre barre EZ']),
+        px('bras-4', 'Extension nuque haltère', 3, 8, 12, 90, ['Extension triceps au-dessus de la tête poulie']),
+        px('bras-5', 'Curl corde poulie prise marteau', 3, 8, 12, 90, ['Curl marteau']),
+        px('bras-6', 'Extension triceps barre droite poulie', 3, 8, 12, 90, ['Extension triceps corde'])
       ] }
+    },
+    /* Version B (« Envie de changer ») : mêmes muscles, autres exercices. */
+    b: {
+      push: [
+        px('pushB-1', 'Développé couché haltères', 3, 6, 10, 180),
+        px('pushB-2', 'Développé incliné Smith', 3, 6, 10, 150),
+        px('pushB-3', 'Shoulder press machine', 3, 8, 12, 150),
+        px('pushB-4', 'Élévations latérales haltères', 4, 10, 15, 90),
+        px('pushB-5', 'Pec deck', 3, 8, 12, 90),
+        px('pushB-6', 'Extension nuque haltère', 3, 8, 12, 90),
+        px('pushB-7', 'Extension triceps barre droite poulie', 3, 8, 12, 90)
+      ],
+      pull: [
+        px('pullB-1', 'Tractions assistées', 3, 6, 10, 150),
+        px('pullB-2', 'Rowing haltères banc incliné', 3, 8, 12, 150),
+        px('pullB-3', 'Rowing machine', 3, 8, 12, 150),
+        px('pullB-4', 'Élévations latérales machine', 3, 10, 15, 90),
+        px('pullB-5', 'Reverse pec deck', 3, 10, 15, 90),
+        px('pullB-6', 'Curl bayesian poulie', 3, 8, 12, 90),
+        px('pullB-7', 'Curl corde poulie prise marteau', 3, 8, 12, 90)
+      ],
+      legs: [
+        px('legsB-1', 'Hack squat', 3, 6, 10, 180),
+        px('legsB-2', 'Soulevé de terre roumain haltères', 3, 6, 10, 180),
+        px('legsB-3', 'Leg curl allongé', 3, 8, 12, 90),
+        px('legsB-4', 'Leg extension unilatéral', 3, 10, 15, 90),
+        px('legsB-5', 'Mollets debout machine', 3, 10, 15, 90),
+        px('legsB-6', 'Relevés de jambes chaise romaine', 3, 10, 15, 90),
+        px('legsB-7', 'Élévations latérales poulie basse', 3, 10, 15, 90)
+      ],
+      upper: [
+        px('upperB-1', 'Développé Smith', 3, 6, 10, 150),
+        px('upperB-2', 'Tirage vertical prise neutre', 3, 6, 10, 150),
+        px('upperB-3', 'Rowing poulie unilatéral', 3, 8, 12, 150),
+        px('upperB-4', 'Élévations latérales haltères', 3, 10, 15, 90),
+        px('upperB-5', 'Dips machine', 3, 8, 12, 150),
+        px('upperB-6', 'Curl haltères debout', 3, 8, 12, 90),
+        px('upperB-7', 'Extension triceps poulie haute', 3, 8, 12, 90),
+        px('upperB-8', 'Face pull', 3, 10, 15, 90)
+      ]
     }
-  });
+  };
 }
 
 /* Aliments : valeurs pour 100 g (kcal, prot, gluc, lip). unit = portion pratique en grammes. */

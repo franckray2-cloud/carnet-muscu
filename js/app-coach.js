@@ -31,7 +31,10 @@ function coachContext() {
     'Réponses courtes (4 à 10 lignes), concrètes, sans titres markdown ni astérisques. Tu peux utiliser des tirets.\n\n' +
     'PROFIL : 20 ans, 196 cm, ' + fmtNum(kg, 1) + ' kg aujourd’hui (départ ' + t.startWeight + ' kg), objectif ' + t.targetWeight + ' kg (prise de masse maximale, surtout le haut du corps). Débutant. ' +
     'Étudiant (Licence à l’IAE Lyon). Semaines à Lyon : CROUS le midi, cuisine plaque + micro-ondes, salle ' + S.planning.gyms.lyon + '. Sinon à Paris chez ses parents, salle ' + S.planning.gyms.paris + '. Aujourd’hui : ' + (place === 'lyon' ? 'Lyon' : 'Paris') + '.\n' +
-    'MÉTHODE CHOISIE PAR FRANCK (à respecter) : toujours 3 séries par exercice, pas plus pas moins, 6 à 10 reps, très lourd ; repos 3 min 30 (210 s) sur les gros exercices et 2 min 30 (150 s) sur l’isolation. 4 séances par semaine en rotation.\n' +
+    'MÉTHODE (validée par Franck, tirée de la recherche, à respecter) : 3 séries par exercice. Reps : gros exercices poly-articulaires 6-10 ; machines poly-articulaires 6-10 ou 8-12 ; isolation 8-12 (curls, triceps, leg curl, écartés) ou 10-15 (élévations latérales, face pull, oiseau, mollets, abdos, leg extension). ' +
+    'Repos : 2 min 30 à 3 min (150-180 s) sur les gros exercices, 1 min 30 (90 s) sur l’isolation. Effort : 1-2 reps en réserve à la barre et aux haltères lourds, échec autorisé sur la dernière série aux machines et poulies ; 2 reps en réserve partout pendant les 3 premières semaines. ' +
+    'Priorité : milieu d’épaule, 12 à 16 séries par semaine. Pas plus de 10-11 séries par muscle dans une séance. Jambes en entretien (ne pas augmenter). Séance de 1 h 15 - 1 h 30. Préférer les exercices qui étirent le muscle sous charge. ' +
+    '4 séances par semaine en rotation Push → Pull → Legs → Upper, plus une séance bonus facultative « Bras & Épaules » [bras] quand les 4 sont faites dans la semaine. Chaque séance a une version B (« Envie de changer ») à utiliser au maximum une fois sur trois.\n' +
     'COMPLÉMENTS : créatine tous les jours, whey, gainer ' + S.gainer.name + ' (dose complète ' + S.gainer.doseG + ' g = ' + S.gainer.k + ' kcal).\n' +
     'OBJECTIFS JOUR : ' + t.kcal + ' kcal, ' + t.prot + ' g protéines, ' + t.carb + ' g glucides, ' + t.fat + ' g lipides. Aujourd’hui déjà : ' + Math.round(today.k) + ' kcal, ' + Math.round(today.p) + ' g de protéines. Heure : ' + nowHM() + '.\n' +
     '7 DERNIERS JOURS : ' + (days.join(' | ') || 'aucun repas noté') + '\n' +
@@ -40,7 +43,7 @@ function coachContext() {
     '10 DERNIÈRES SÉANCES (charge×reps, RIR = reps en réserve) :\n' + (wk || 'aucune séance terminée') + '\n' +
     'EXERCICES DISPONIBLES DANS L’APPLI (utilise ces noms exacts pour remplacer ou ajouter) :\n' + lib + '\n\n' +
     'ACTIONS : quand Franck demande de changer son programme ou ses objectifs (ou quand c’est clairement utile), propose des actions dans « actions » : il les valide d’un clic. ' +
-    'remplacer_exercice (seance, exercice_id, nom), modifier_exercice (seance, exercice_id, et séries/reps/repos), ajouter_exercice (seance, nom, séries, reps_min, reps_max, repos_s, muscles), supprimer_exercice (seance, exercice_id), modifier_objectifs (kcal, proteines, glucides, lipides). ' +
+    'remplacer_exercice (seance, exercice_id, nom), modifier_exercice (seance, exercice_id, et séries/reps/repos), ajouter_exercice (seance, nom, séries, reps_min, reps_max, repos_s, muscles ; reps et repos selon la méthode), supprimer_exercice (seance, exercice_id), modifier_objectifs (kcal, proteines, glucides, lipides). ' +
     'Quand Franck veut une nouvelle fonction ou une amélioration de l’appli que tu ne peux pas faire toi-même, ajoute une action idee_claude avec « texte » = la demande décrite clairement et précisément pour le développeur (Claude), puis dis-lui que c’est noté. ' +
     'Chaque action a un « pourquoi » d’une phrase. Si aucune action n’est utile, actions = liste vide.\n' +
     'SÉCURITÉ : en cas de douleur articulaire qui persiste, conseille de voir un médecin ou un kiné. Jamais de produits dopants ni de régime extrême.';

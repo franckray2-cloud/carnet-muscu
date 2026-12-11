@@ -1,7 +1,7 @@
 /* Carnet muscu — interface. */
 'use strict';
 
-const APP_VERSION = '3';
+const APP_VERSION = '4';
 let S = Store.load();
 const ui = {
   tab: localStorage.getItem('cm-tab') || 'seance',
@@ -87,6 +87,21 @@ function sessionOrder() {
   Object.keys(S.program.sessions).forEach(k => { if (!rot.includes(k)) rot.push(k); });
   return rot;
 }
+/* Séances proposées dans l'onglet Séance (sans les séances facultatives). */
+function pickableSessions() { const opt = S.program.optional || []; return sessionOrder().filter(k => !opt.includes(k)); }
+/* Lundi de la semaine en cours. */
+function weekStart(k) { const d = parseDateKey(k || todayKey()); return addDays(dateKey(d), -((d.getDay() + 6) % 7)); }
+/* Les 4 séances de la rotation sont faites cette semaine (lundi → dimanche) ? */
+function rotationDoneThisWeek() {
+  const from = weekStart(), rot = S.program.rotation.filter(k => S.program.sessions[k]);
+  const done = new Set(S.workouts.filter(w => w.date >= from).map(w => w.sessionKey));
+  return rot.length > 0 && rot.every(k => done.has(k));
+}
+/* Exercices d'une séance selon la version (A ou B). */
+function sessionExercises(key, version) {
+  if (version === 'B' && S.program.b && S.program.b[key]) return S.program.b[key];
+  return S.program.sessions[key] ? S.program.sessions[key].exercises : [];
+}
 
 function renderSeance() {
   const ph = Coach.phase(S);
@@ -100,7 +115,7 @@ function renderSeance() {
   let h = upcomingBanner() + kcalReminderBanner() + '<div class="card"><h2>Prochaine séance : ' + esc(S.program.sessions[next].name) + '</h2>' +
     '<p class="small" style="margin:-6px 0 6px">📍 ' + esc(Planning.gym(S, place)) + '</p>';
   h += '<p class="muted small" style="margin-top:-4px">Rotation Push → Pull → Legs → Upper. Tu peux en choisir une autre :</p>';
-  h += '<div class="seg">' + sessionOrder().map(k =>
+  h += '<div class="seg">' + pickableSessions().map(k =>
     '<button data-act="pick-session" data-key="' + k + '" class="' + (k === sel ? 'on' : '') + '">' + esc(S.program.sessions[k].name) +
     (k === next ? '<span class="dot"></span>' : '') + '</button>').join('') + '</div>';
   h += sess.exercises.map((e, i) => {
@@ -114,7 +129,19 @@ function renderSeance() {
       '<div class="s">' + sets + ' × ' + e.repMin + (e.repMax !== e.repMin ? '-' + e.repMax : '') + ' · ' + fmtRest(e.rest) +
       (sug.load != null ? ' · <b style="color:var(--text)">' + fmtNum(sug.load) + ' ' + loadUnit(vr.type) + '</b>' : '') + '</div></div></div>';
   }).join('');
-  h += '<div class="spacer"></div><button class="btn big block good" data-act="start-workout" data-key="' + sel + '">Commencer ' + esc(sess.name) + '</button></div>';
+  h += '<div class="spacer"></div><button class="btn big block good" data-act="start-workout" data-key="' + sel + '">Commencer ' + esc(sess.name) + '</button>' +
+    '<div class="add-grid" style="margin-top:8px"><button class="btn ghost" data-act="crowd" data-key="' + sel + '"><span class="ico">👥</span>Salle bondée</button>' +
+    (S.program.b && S.program.b[sel] ? '<button class="btn ghost" data-act="version-b" data-key="' + sel + '"><span class="ico">🔀</span>Envie de changer</button>' : '') + '</div></div>';
+  const bonus = (S.program.optional || []).filter(k => S.program.sessions[k] && S.program.sessions[k].exercises.length);
+  if (bonus.length && rotationDoneThisWeek()) {
+    bonus.forEach(k => {
+      const bs = S.program.sessions[k];
+      h += '<div class="card bonus"><h2>🎁 Séance bonus (facultative) : ' + esc(bs.name) + '</h2>' +
+        '<p class="small" style="margin-top:-4px">Tes 4 séances de la semaine sont faites. Si tu as l’énergie, cette séance ajoute du volume sur les épaules et les bras. Sinon, repose-toi : c’est aussi du progrès.</p>' +
+        '<p class="muted small">' + bs.exercises.map(e => esc(e.variants[0].name)).join(' · ') + '</p>' +
+        '<button class="btn block" data-act="start-workout" data-key="' + k + '">Commencer ' + esc(bs.name) + '</button></div>';
+    });
+  }
   h += banner;
   h += '<div class="card"><h2>Échauffement (10 min)</h2><p class="small" style="margin:0">5 min de cardio léger (vélo, rameur, tapis). Ensuite l’appli te donne, sur chaque gros exercice, 2 à 3 séries d’approche (≈ 50 %, 70 %, 85 % de ta charge) : en très lourd, ne les saute pas. Touche un exercice pour voir les muscles, les photos et les conseils.</p></div>';
   const last = S.workouts.slice().sort((a, b) => (a.endedAt > b.endedAt ? -1 : 1))[0];
@@ -160,7 +187,10 @@ function renderExercise(e, i) {
   h += '<button class="btn small ghost shrink" data-act="swap" data-i="' + i + '">↻ Changer</button></div>';
   if (d.note) h += '<div class="ex-meta">ℹ️ ' + esc(d.note) + '</div>';
   h += '<div class="ex-last">' + (hist[0] ? '<span class="muted">Dernière fois (' + fmtShort(hist[0].date) + ') :</span> ' + esc(setsText(hist[0].sets, vr.type)) : '<span class="muted">Jamais fait</span>') + '</div>';
-  h += '<div class="coach ' + sug.kind + '">🧠 ' + esc(sug.text) + '</div>';
+  const allDoneNow = e.sets.length && e.sets.every(s => s.done);
+  if (allDoneNow) h += nextCardHtml(Coach.suggest(S, d, vr, null, liveEntry(e)), 'Prochaine fois');
+  else h += nextCardHtml(sug, 'Aujourd’hui');
+  h += '<div class="ex-meta effort">🎯 ' + esc(Coach.effort(S, vr.name, d)) + '</div>';
   const wu = warmupSets(e, info);
   if (wu) h += '<div class="warmup">🔥 Approche : ' + wu + '</div>';
   h += '<div class="sets"><div class="set-row head"><span class="center">#</span><span class="center">' + loadHead(vr.type) + '</span><span class="center">Reps</span><span></span></div>';
@@ -179,6 +209,21 @@ function renderExercise(e, i) {
     (e.sets.length > 1 ? '<button class="btn small ghost" data-act="del-set" data-i="' + i + '">− série</button>' : '') +
     (vr.type === 'weight' && ExLib.usesBar(vr.name) ? '<button class="btn small ghost" data-act="plates" data-i="' + i + '">🏋️ Disques</button>' : '') + '</div>';
   return h + '</div>';
+}
+
+/* Séance en cours vue comme « la dernière fois » (pour calculer la prochaine). */
+function liveEntry(e) {
+  const vr = e.def.variants[e.vi];
+  return { date: todayKey(), endedAt: new Date().toISOString(), type: vr.type, repMin: e.def.repMin, repMax: e.def.repMax,
+    sets: e.sets.filter(s => s.done).map(s => (s.rir != null ? { load: s.load, reps: s.repsN, rir: s.rir } : { load: s.load, reps: s.repsN })) };
+}
+const VERDICT = { up: '⬆️ MONTER', keep: '➡️ GARDER', down: '⬇️ BAISSER', new: '★ PREMIÈRE FOIS' };
+function nextCardHtml(sug, title) {
+  if (!sug) return '';
+  return '<div class="next-card ' + sug.kind + '"><div class="nc-top"><span class="nc-title">' + esc(title) + '</span><span class="verdict ' + sug.kind + '">' + VERDICT[sug.kind] + '</span></div>' +
+    '<div class="nc-target">' + esc(sug.target || '') + '</div>' +
+    (sug.rangeChanged ? '<div class="nc-flag">🔄 Nouvelle fourchette : charge recalculée</div>' : '') +
+    '<div class="nc-why">' + esc(sug.reason || sug.text || '') + '</div></div>';
 }
 
 /* Séries d'approche avant la charge lourde (gros exercices, ou premier exercice d'un muscle). */
@@ -204,12 +249,23 @@ function newRows(def) {
   return Array.from({ length: n }, () => ({ kg: '', reps: '', done: false }));
 }
 
-function startWorkout(key) {
+function startWorkout(key, opts) {
+  opts = opts || {};
   const sess = S.program.sessions[key];
-  if (!sess || !sess.exercises.length) { toast('Cette séance est vide : ajoute des exercices dans Programme.'); return; }
+  const list = sessionExercises(key, opts.version);
+  if (!sess || !list.length) { toast('Cette séance est vide : ajoute des exercices dans Programme.'); return; }
   S.currentWorkout = {
-    id: uid(), sessionKey: key, sessionName: sess.name, date: todayKey(), startedAt: Date.now(),
-    exercises: sess.exercises.map(e => ({ def: deepCopy(e), vi: 0, sets: newRows(e) }))
+    id: uid(), sessionKey: key, sessionName: sess.name + (opts.version === 'B' ? ' (version B)' : ''), version: opts.version === 'B' ? 'B' : 'A',
+    date: todayKey(), startedAt: Date.now(),
+    exercises: list.map((e, i) => {
+      const def = deepCopy(e); let vi = 0;
+      const pick = opts.picks && opts.picks[i];
+      if (pick) {
+        vi = def.variants.findIndex(x => x.name === pick);
+        if (vi < 0) { def.variants.push(lv(pick)); vi = def.variants.length - 1; }
+      }
+      return { def, vi, sets: newRows(e) };
+    })
   };
   ui.chosenSession = null;
   save(); render(); window.scrollTo(0, 0);
@@ -224,9 +280,16 @@ function validateSet(i, j) {
     if (dl == null) { toast(vr.type === 'assisted' ? 'Indique l’assistance en kg.' : 'Indique le poids en kg.'); return; }
     load = dl;
   }
-  if (load < 0 || load > 500) { toast('Poids invalide.'); return; }
+  if (load < 0 || load > 2000) { toast('Poids invalide.'); return; }
   const reps = Math.round(parseNum(s.reps));
-  if (isNaN(reps) || reps <= 0 || reps > 100) { toast('Indique le nombre de reps.'); return; }
+  if (isNaN(reps) || reps <= 0 || reps > 100) { toast(reps === 0 ? '0 rep : indique combien de reps tu as faites.' : 'Indique le nombre de reps.'); return; }
+  const issues = setIssues(e, j, load, reps);
+  if (issues.length) { openCheckSheet(i, j, load, reps, issues); return; }
+  commitSet(i, j, load, reps);
+}
+
+function commitSet(i, j, load, reps) {
+  const cw = S.currentWorkout, e = cw.exercises[i], s = e.sets[j];
   s.load = load; s.repsN = reps; s.kg = String(load).replace('.', ','); s.reps = String(reps); s.done = true;
   save();
   if (e.def.rest > 0) Timer.start(e.def.rest);
@@ -251,17 +314,19 @@ function finishWorkout() {
   }
   const w = {
     id: cw.id, date: cw.date, startedAt: cw.startedAt, endedAt: new Date().toISOString(),
-    sessionKey: cw.sessionKey, sessionName: cw.sessionName, exercises: exs
+    sessionKey: cw.sessionKey, sessionName: cw.sessionName, version: cw.version || 'A', exercises: exs
   };
   const prevs = exs.map(x => Coach.history(S, x.name)[0]);
   S.workouts.push(w);
   if (!S.firstWorkoutDate || w.date < S.firstWorkoutDate) S.firstWorkoutDate = w.date;
   w.summary = exs.map((x, k) => {
     const prev = prevs[k];
+    const g = Coach.suggest(S, { repMin: x.repMin, repMax: x.repMax, sets: x.setsTarget }, { name: x.name, type: x.type, step: x.step });
     return {
       name: x.name, type: x.type, sets: x.sets, prevSets: prev ? prev.sets : null,
       status: Coach.compare(x.sets, prev ? prev.sets : null, x.type),
-      next: Coach.suggest(S, x, { name: x.name, type: x.type, step: x.step }).text
+      nextSug: { kind: g.kind, target: g.target, reason: g.reason, rangeChanged: !!g.rangeChanged },
+      next: g.target + ' — ' + g.reason
     };
   });
   S.currentWorkout = null;
@@ -276,7 +341,7 @@ function summaryHtml(w) {
   return (w.summary || []).map(it =>
     '<div class="sum-item"><div class="row"><b>' + esc(it.name) + '</b><span class="st ' + it.status + ' shrink">' + ST_LABEL[it.status] + '</span></div>' +
     '<div class="small">' + esc(setsText(it.sets, it.type)) + (it.prevSets ? ' <span class="muted">(avant : ' + esc(setsText(it.prevSets, it.type)) + ')</span>' : '') + '</div>' +
-    '<div class="small" style="margin-top:3px">➡️ ' + esc(it.next) + '</div></div>').join('');
+    (it.nextSug ? nextCardHtml(it.nextSug, 'Prochaine fois') : '<div class="small" style="margin-top:3px">➡️ ' + esc(it.next) + '</div>') + '</div>').join('');
 }
 
 function summaryText(w) {
@@ -1094,7 +1159,7 @@ const CHANGE = {
 
 Object.assign(ACT, COURSES_ACT, SEANCE_ACT, MEAL_ACT, COACH_ACT);
 Object.assign(INPUT, SEANCE_INPUT, MEAL_INPUT, COACH_INPUT);
-Object.assign(CHANGE, COURSES_CHANGE);
+Object.assign(CHANGE, COURSES_CHANGE, SEANCE_CHANGE);
 
 document.addEventListener('click', e => {
   const tabBtn = e.target.closest('#tabs button');

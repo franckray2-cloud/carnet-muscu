@@ -12,7 +12,7 @@ const Coach = {
     state.workouts.forEach(w => {
       if (w.id === excludeId) return;
       w.exercises.forEach(e => {
-        if (e.name === name && e.sets.length) out.push({ date: w.date, endedAt: w.endedAt || w.date, workoutId: w.id, sets: e.sets, type: e.type });
+        if (e.name === name && e.sets.length) out.push({ date: w.date, endedAt: w.endedAt || w.date, workoutId: w.id, sets: e.sets, type: e.type, repMin: e.repMin, repMax: e.repMax });
       });
     });
     out.sort((a, b) => (b.endedAt > a.endedAt ? 1 : b.endedAt < a.endedAt ? -1 : 0));
@@ -32,59 +32,73 @@ const Coach = {
     return best;
   },
 
-  /* Suggestion pour la prochaine fois. def = { repMin, repMax, sets }, variant = { name, type, step } */
-  suggest(state, def, variant, excludeId) {
-    const hist = this.history(state, variant.name, excludeId);
+  floorStep(x, step) { return Math.floor(x / step + 1e-9) * step; },
+
+  /* Suggestion (double progression). def = { repMin, repMax, sets }, variant = { name, type, step }.
+     extraLast : séance en cours à traiter comme « la dernière fois » (pour la carte « Prochaine fois »). */
+  suggest(state, def, variant, excludeId, extraLast) {
+    let hist = this.history(state, variant.name, excludeId);
+    if (extraLast) hist = [extraLast].concat(hist);
+    return this.suggestFrom(hist, def, variant);
+  },
+
+  suggestFrom(hist, def, variant) {
     const type = variant.type, step = variant.step || 2.5;
+    const range = def.repMin + (def.repMax !== def.repMin ? '-' + def.repMax : '');
     const unit = type === 'assisted' ? 'kg d’assistance' : type === 'bodyweight' ? 'kg de lest' : 'kg';
+    const target = load => (type === 'assisted' ? 'Assistance ' + fmtNum(load) + ' kg' : type === 'bodyweight' ? (load ? 'Lest ' + fmtNum(load) + ' kg' : 'Poids du corps') : fmtNum(load) + ' kg') + ' × ' + range;
+    const assistNote = type === 'assisted' ? ' Moins d’assistance = progrès.' : '';
+    const out = (load, kind, reason, extra) => Object.assign({ load, kind, reason: reason + (kind === 'up' ? assistNote : ''), target: load != null ? target(load) : 'À toi de choisir × ' + range }, extra || {},
+      { text: reason + (kind === 'up' ? assistNote : '') + (load != null ? ' → ' + target(load) : '') });
     if (!hist.length) {
-      return {
-        load: null, kind: 'new',
-        text: type === 'assisted' ? 'Première fois : choisis une assistance qui te permet ' + def.repMin + '-' + def.repMax + ' reps propres.'
-          : type === 'bodyweight' ? 'Première fois : commence sans lest, vise ' + def.repMin + '-' + def.repMax + ' reps.'
-          : 'Première fois : choisis une charge qui te permet ' + def.repMin + '-' + def.repMax + ' reps propres, en gardant de la réserve.'
-      };
+      return out(null, 'new', type === 'assisted' ? 'Première fois : choisis une assistance qui te permet ' + range + ' reps propres.'
+        : type === 'bodyweight' ? 'Première fois : commence sans lest, vise ' + range + ' reps.'
+        : 'Première fois : choisis une charge qui te permet ' + range + ' reps propres, en gardant 2 reps en réserve.', type === 'bodyweight' ? { load: 0 } : null);
     }
     const last = hist[0];
     const L = this.workingLoad(last.sets, type);
-    const setsL = last.sets.filter(s => s.load === L);
-    const allTop = setsL.every(s => s.reps >= def.repMax) && last.sets.every(s => s.reps >= def.repMax);
-    const anyBelow = setsL.some(s => s.reps < def.repMin);
-    let prevBelow = false;
-    if (anyBelow && hist[1]) {
-      const prevSetsL = hist[1].sets.filter(s => s.load === L);
-      prevBelow = prevSetsL.length > 0 && prevSetsL.some(s => s.reps < def.repMin);
-    }
-    if (allTop) {
-      if (type === 'assisted') {
-        const n = Math.max(0, this.roundStep(L - step, step));
-        return { load: n, kind: 'up', text: 'Haut de fourchette partout : baisse l’assistance à ' + fmtNum(n) + ' kg.' };
-      }
-      const n = this.roundStep(L + step, step);
-      if (type === 'bodyweight') return { load: n, kind: 'up', text: 'Haut de fourchette partout : ajoute du lest (' + fmtNum(n) + ' kg).' };
-      return { load: n, kind: 'up', text: 'Haut de fourchette partout : monte à ' + fmtNum(n) + ' kg (+' + fmtNum(step) + ').' };
-    }
-    if (anyBelow && prevBelow) {
-      if (type === 'assisted') {
-        const n = Math.max(this.roundStep(L * 1.1, step), this.roundStep(L + step, step));
-        return { load: n, kind: 'down', text: 'Sous ' + def.repMin + ' reps deux fois de suite : remonte l’assistance à ' + fmtNum(n) + ' kg.' };
-      }
-      let n = this.roundStep(L * 0.9, step);
-      if (n > L - step) n = this.roundStep(L - step, step);
-      n = Math.max(0, n);
-      return { load: n, kind: 'down', text: 'Sous ' + def.repMin + ' reps deux fois de suite à ' + fmtNum(L) + ' ' + unit + ' : redescends à ' + fmtNum(n) + ' ' + unit + ' (≈ −10 %).' };
-    }
+    const reps = last.sets.map(s => s.reps).join('-');
     const rirs = last.sets.map(s => s.rir).filter(r => r != null);
-    if (rirs.length === last.sets.length && rirs.every(r => r >= 3) && setsL.every(s => s.reps >= def.repMin)) {
-      if (type === 'assisted') {
-        const n = Math.max(0, this.roundStep(L - step, step));
-        return { load: n, kind: 'up', text: 'Il te restait 3 reps ou plus partout : trop facile, baisse l’assistance à ' + fmtNum(n) + ' kg.' };
+    const rirTxt = rirs.length === last.sets.length
+      ? (rirs.every(r => r === rirs[0]) ? ' avec ' + (rirs[0] === 3 ? '3 reps ou plus' : rirs[0] + ' rep' + (rirs[0] > 1 ? 's' : '')) + ' en réserve' : ' avec ' + rirs.map(r => r === 3 ? '3+' : r).join('/') + ' reps en réserve')
+      : '';
+    const did = 'tu as fait ' + reps + ' à ' + fmtNum(L) + ' ' + unit + rirTxt;
+    const up = () => type === 'assisted' ? Math.max(0, this.roundStep(L - step, step)) : this.roundStep(L + step, step);
+
+    // La fourchette a changé depuis la dernière fois : on recalcule à partir du 1RM estimé (Epley)
+    if (last.repMin != null && last.repMax != null && (last.repMin !== def.repMin || last.repMax !== def.repMax)) {
+      if (type === 'weight') {
+        const best = Math.max(...last.sets.map(s => this.e1rm(s.load, s.reps)));
+        const mid = (def.repMin + def.repMax) / 2;
+        const n = Math.max(step, this.floorStep(best / (1 + mid / 30), step));
+        const kind = n > L + 1e-9 ? 'up' : n < L - 1e-9 ? 'down' : 'keep';
+        return out(n, kind, 'Nouvelle fourchette (' + range + ' au lieu de ' + last.repMin + '-' + last.repMax + ') : charge recalculée à partir de ta dernière fois (' + reps + ' à ' + fmtNum(L) + ' kg).', { rangeChanged: true });
       }
-      const n = this.roundStep(L + step, step);
-      return { load: n, kind: 'up', text: 'Il te restait 3 reps ou plus partout : trop facile, monte à ' + fmtNum(n) + ' ' + unit + '.' };
+      return out(L, 'keep', 'Nouvelle fourchette (' + range + ') : garde ' + fmtNum(L) + ' ' + unit + ' et vise ' + range + ' reps.', { rangeChanged: true });
     }
-    const lastReps = last.sets.map(s => s.reps).join('/');
-    return { load: L, kind: 'keep', text: 'Garde ' + fmtNum(L) + ' ' + unit + ' et ajoute des reps (la dernière fois : ' + lastReps + ', objectif ' + def.repMax + ' partout).' };
+
+    const setsL = last.sets.filter(s => s.load === L);
+    const allTop = last.sets.every(s => s.reps >= def.repMax);
+    const below = setsL.filter(s => s.reps < def.repMin);
+    const missed = last.sets.length < (def.sets || 3);
+    if (allTop && !missed) return out(up(), 'up', 'Haut de la fourchette sur toutes les séries : ' + did + '.');
+    if (rirs.length === last.sets.length && rirs.every(r => r >= 3) && below.length === 0 && !missed) {
+      return out(up(), 'up', 'Trop facile : ' + did + '.');
+    }
+    if (below.length) {
+      const prev = hist[1];
+      const prevBelow = prev && prev.repMin === last.repMin && prev.sets.some(s => s.load === L && s.reps < def.repMin);
+      if (prevBelow) {
+        const far = below.filter(s => s.reps <= def.repMin - 3).length >= Math.ceil(setsL.length / 2);
+        let n;
+        if (type === 'assisted') n = far ? Math.max(this.roundStep(L * 1.1, step), this.roundStep(L + step, step)) : this.roundStep(L + step, step);
+        else { n = far ? Math.min(this.roundStep(L * 0.9, step), this.roundStep(L - step, step)) : this.roundStep(L - step, step); n = Math.max(0, n); }
+        return out(n, 'down', 'Deux séances de suite sous ' + def.repMin + ' reps (' + did + ') : on baisse ' + (far ? 'd’environ 10 %' : 'd’un palier') + ' pour repartir propre.');
+      }
+      return out(L, 'keep', 'Sous ' + def.repMin + ' reps une fois (' + did + ') : ça arrive (fatigue, sommeil). On retente avant de baisser.');
+    }
+    if (missed) return out(L, 'keep', 'Il manquait des séries la dernière fois (' + did + ') : garde la charge et fais tes ' + (def.sets || 3) + ' séries.');
+    return out(L, 'keep', did.charAt(0).toUpperCase() + did.slice(1) + ' : ajoute 1 rep par série jusqu’à ' + def.repMax + ' partout, puis on monte.');
   },
 
   /* Score pour comparer deux séances du même exercice : tableau comparé dans l'ordre. */
@@ -118,13 +132,22 @@ const Coach = {
       : type === 'bodyweight' ? 'Reps totales' : '1RM estimé (kg)';
   },
 
-  /* Phase : 3 premières semaines à partir de la première séance. */
+  /* Phase : 3 premières semaines (à partir du début du plan ou de la première séance). */
+  phaseStart(state) {
+    const a = state.targets.startDate, b = state.firstWorkoutDate;
+    return a && b ? (a < b ? a : b) : (a || b || todayKey());
+  },
   phase(state) {
-    const first = state.firstWorkoutDate;
-    if (!first || daysBetween(first, todayKey()) < 21) {
-      return { early: true, text: 'Les 3 premières semaines : 3 séries, mais garde 2 reps en réserve pour apprendre le mouvement. Ensuite tu pourras aller à l’échec sur la dernière série.' };
+    const start = this.phaseStart(state);
+    if (daysBetween(start, todayKey()) < 21) {
+      return { early: true, text: 'Jusqu’au ' + fmtDate(addDays(start, 20)) + ' (tes 3 premières semaines) : garde 2 reps en réserve sur toutes les séries, pour apprendre la technique.' };
     }
-    return { early: false, text: 'Lourd : 1 rep en réserve sur les 2 premières séries, la dernière jusqu’à l’échec (sans casser la technique).' };
+    return { early: false, text: 'Barre et haltères lourds : garde 1-2 reps en réserve. Machines et poulies : la dernière série peut aller jusqu’à l’échec (technique propre).' };
+  },
+  /* Consigne d'effort pour un exercice. */
+  effort(state, name, def) {
+    if (this.phase(state).early) return '2 reps en réserve sur chaque série (apprentissage).';
+    return ExLib.heavyFree(name, def) ? '1-2 reps en réserve, pas d’échec (exercice lourd en charge libre).' : 'Dernière série jusqu’à l’échec, technique propre.';
   },
 
   nextSessionKey(state) {

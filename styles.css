@@ -298,3 +298,36 @@ code { font-size: 12px; word-break: break-all; background: var(--card2); padding
 .recipe { border-top: 1px solid var(--line); padding: 10px 0; }
 .recipe ol { margin: 6px 0; padding-left: 18px; font-size: 14px; }
 .excl { text-decoration: line-through; opacity: .55; }
+
+/* --- v4 : carte « Prochaine fois », fiches coach, vérifications, salle bondée --- */
+.next-card { margin-top: 8px; padding: 9px 11px; border-radius: 11px; background: var(--card2); border-left: 4px solid var(--muted); }
+.next-card.up { border-left-color: var(--good); }
+.next-card.keep { border-left-color: var(--accent); }
+.next-card.down { border-left-color: var(--bad); }
+.nc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.nc-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.verdict { font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 99px; background: #2a2f3a; color: var(--muted); white-space: nowrap; }
+.verdict.up { background: rgba(52,199,123,.18); color: var(--good); }
+.verdict.keep { background: rgba(79,140,255,.18); color: var(--accent); }
+.verdict.down { background: rgba(239,90,90,.18); color: var(--bad); }
+.nc-target { font-size: 20px; font-weight: 800; margin: 4px 0 2px; }
+.nc-why { font-size: 13px; color: var(--muted); }
+.nc-flag { font-size: 12px; color: var(--warn); margin: 2px 0; }
+.ex-meta.effort { margin-top: 6px; color: var(--text); }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 6px; }
+.eq-badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--card2); border: 1px solid var(--line); }
+.eq-machine { color: #7fb0ff; } .eq-poulie { color: #c79bff; } .eq-halteres { color: #5fd69a; } .eq-barre { color: #f5b955; } .eq-pdc { color: #ff8f8f; }
+.tag.stretch { color: var(--good); margin-left: 0; }
+.guide h3 { margin: 14px 0 4px; font-size: 15px; }
+.guide p { margin: 0; }
+ul.errs { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+ul.errs li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+ul.errs li:last-child { border-bottom: 0; }
+.eq-head { font-size: 14px; margin: 14px 0 6px; color: var(--muted); }
+.check-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.check-actions .btn.big { min-height: 54px; font-size: 17px; }
+.crowd-row { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.crowd-row input { width: 24px; height: 24px; flex: 0 0 auto; }
+.crowd-row.same { opacity: .6; }
+.crowd-ok { width: 24px; text-align: center; color: var(--good); }
+.card.bonus { border-color: var(--warn); }

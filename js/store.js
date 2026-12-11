@@ -20,7 +20,7 @@ function defaultState() {
     lastAdjust: null,
     planning: defaultPlanning(),
     courses: defaultCourses(),
-    programV: 2,
+    programV: PROGRAM_V,
     ideas: [],             // demandes de mise à jour notées par le coach pour Claude
     chat: [],              // conversation avec le coach IA
     gainer: deepCopy(DEFAULT_GAINER)
@@ -48,9 +48,13 @@ function migrate(s) {
   out.settings = Object.assign({}, d.settings, s.settings || {});
   out.targets = Object.assign({}, d.targets, s.targets || {});
   if (!out.program || !out.program.sessions) out.program = d.program;
-  // v2 : méthode 3 × 6-10 lourd, repos 3 min 30 / 2 min 30
-  if (!(s.programV >= 2)) applyHeavyScheme(out.program);
-  out.programV = 2;
+  // v3 : nouveau programme (règles de la recherche). Il remplace l'ancien ; les anciens exercices
+  // restent en alternatives (même mouvement, même séance). L'historique est rangé par nom : rien n'est perdu.
+  if (!(s.programV >= PROGRAM_V)) out.program = upgradeProgram(out.program, d.program);
+  if (!out.program.b) out.program.b = d.program.b;
+  if (!out.program.optional) out.program.optional = d.program.optional;
+  if (!out.program.sessions.bras) out.program.sessions.bras = d.program.sessions.bras;
+  out.programV = PROGRAM_V;
   if (!Array.isArray(out.ideas)) out.ideas = [];
   if (!Array.isArray(out.chat)) out.chat = [];
   out.gainer = Object.assign({}, d.gainer, s.gainer || {});
@@ -71,6 +75,19 @@ function migrate(s) {
     if (!out.courses[k] || typeof out.courses[k] !== 'object') out.courses[k] = {};
   });
   return out;
+}
+
+function upgradeProgram(oldP, newP) {
+  Object.keys(newP.sessions).forEach(k => {
+    const olds = oldP.sessions && oldP.sessions[k] ? oldP.sessions[k].exercises : [];
+    newP.sessions[k].exercises.forEach(e => {
+      const g = ExLib.groupOf(e);
+      olds.filter(o => g && ExLib.groupOf(o) === g).forEach(o => o.variants.forEach(vr => {
+        if (vr.name && !e.variants.some(x => x.name === vr.name)) e.variants.push(deepCopy(vr));
+      }));
+    });
+  });
+  return newP;
 }
 
 const Store = {
