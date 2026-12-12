@@ -1,7 +1,7 @@
 /* Carnet muscu — interface. */
 'use strict';
 
-const APP_VERSION = '4';
+const APP_VERSION = '5';
 let S = Store.load();
 const ui = {
   tab: localStorage.getItem('cm-tab') || 'seance',

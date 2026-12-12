@@ -38,7 +38,14 @@ function defaultCourses() {
     bought: {}, boughtWeek: '', parisBought: {},
     crous: deepCopy(DEFAULT_CROUS),
     wheyDoses: 2, eco: false,
-    days: {}, crousDays: {}  // ajustements par semaine
+    days: {}, crousDays: {},  // ajustements par semaine (ancienne liste)
+    // Lot Courses (déc. 2026)
+    freezerSlots: 2,    // places au congélateur (boîtes repas)
+    freezer: [],        // [{ id, name, recipe, form, portions, frozen, days, eaten, arrival }]
+    stays: {},          // par semaine : { arrive 'sam'|'dim', leave 'ven'|'sam', skipWed, noCrous {}, s1, s2, done {}, inventory }
+    gear: { asked: false, have: { faitout: false, poele: true, boites: true, alu: false, marqueur: false, sacs: false } },
+    cooking: null,      // session cuisine en cours { wid, which, step, timers: [{ label, end }] }
+    lyonOpen: {}        // sections dépliées
   };
 }
 
@@ -71,9 +78,16 @@ function migrate(s) {
   out.courses.coefs = Object.assign({}, d.courses.coefs, co.coefs || {});
   out.courses.crous = Object.assign({}, d.courses.crous);
   Object.keys(d.courses.crous).forEach(k => { out.courses.crous[k] = Object.assign({}, d.courses.crous[k], (co.crous || {})[k] || {}); });
-  ['stock', 'swap', 'exclude', 'prices', 'priceDates', 'bought', 'parisBought', 'days', 'crousDays'].forEach(k => {
-    if (!out.courses[k] || typeof out.courses[k] !== 'object') out.courses[k] = {};
+  ['stock', 'swap', 'exclude', 'prices', 'priceDates', 'bought', 'parisBought', 'days', 'crousDays', 'stays', 'lyonOpen'].forEach(k => {
+    if (!out.courses[k] || typeof out.courses[k] !== 'object' || Array.isArray(out.courses[k])) out.courses[k] = {};
   });
+  if (!Array.isArray(out.courses.freezer)) out.courses.freezer = [];
+  out.courses.freezer = out.courses.freezer.filter(b => b && b.frozen && b.name);
+  const fs = Math.round(Number(out.courses.freezerSlots));
+  out.courses.freezerSlots = fs >= 1 && fs <= 8 ? fs : 2;
+  const gr = co.gear || {};
+  out.courses.gear = { asked: !!gr.asked, have: Object.assign({}, d.courses.gear.have, gr.have || {}) };
+  if (out.courses.cooking && (typeof out.courses.cooking !== 'object' || !out.courses.cooking.wid)) out.courses.cooking = null;
   return out;
 }
 

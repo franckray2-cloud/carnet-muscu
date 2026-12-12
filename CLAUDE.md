@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 4, cache `carnet-muscu-v6`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
+Ce document décrit l'état exact de l'appli au 12 décembre 2026 (version 5, cache `carnet-muscu-v7`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -54,12 +54,14 @@ Ce document décrit l'état exact de l'appli au 11 décembre 2026 (version 4, ca
 | `js/exercises.js` | Bibliothèque d'exercices, schéma des muscles (SVG), type de matériel (`ExLib.eq`), étirement (`ExLib.stretch`), `heavyFree` |
 | `js/guides.js` | Fiches coach de **tous** les exercices (`EX_GUIDES`) : matériel, étirement (0-2), réglages, placement, mouvement, erreurs. Fixe aussi les paliers réels (machines guidées : 5 kg). Doit être chargé juste après `exercises.js` |
 | `js/data.js` | Programme par défaut v3 (`buildDefaultProgram`, `PROGRAM_V = 3`, 4 séances + « Bras & Épaules » + versions B), aliments, collations, cibles, gainer, whey, modèles Gemini |
-| `js/courses-data.js` | Planning Lyon/Paris, CROUS, magasins, base de prix, produits de remplacement, recettes |
+| `js/courses-data.js` | Planning Lyon/Paris, CROUS, magasins, base de prix (avec durée de conservation `life`, `frozen`, `cat: 'viande'`, `longDlc`), produits de remplacement |
+| `js/recettes.js` | 37 recettes structurées (`RECIPES`) : plats de session 1 et 2, express, petit-déj, collations ; `CUISINES`, `SIDES` (féculents cuits au moment), `BURRITO`, `RICE_WARNING` |
 | `js/store.js` | État, sauvegarde `localStorage`, migration, export/import, petites fonctions dates/nombres |
 | `js/coach.js` | Coach « automatique » sans IA : suggestion de charge, comparaison des séances, poids et ajustement des calories |
 | `js/gemini.js` | Tous les appels à l'API Gemini |
-| `js/courses.js` | Logique des courses : planning, prix, remplacements, générateur de liste, plan cuisine |
-| `js/app-courses.js` | Écran Courses et réglages du planning et des courses |
+| `js/courses.js` | Planning Lyon/Paris, prix, remplacements (Mes produits) |
+| `js/semaine.js` | Moteur « Ma semaine à Lyon » : `Stay` (arrivée/départ), `Menus` (choix et rotation des plats), `Freezer`, `WeekPlan.build` (plan jour par jour + liste de courses optimisée), `CookSteps` (étapes de la session cuisine) |
+| `js/app-courses.js` | Écran Courses : ma semaine, congélateur, liste, plan jour par jour, mode session cuisine, inventaire de départ, matériel, recettes, réglages |
 | `js/app-seance.js` | Fiche exercice (coach), « Changer » rangé par matériel, vérification des séries (`setIssues`), « Salle bondée », « Envie de changer » (version B), calculateur de disques |
 | `js/app-meals.js` | Photo de repas avec questions, détail aliment par aliment, compléments (créatine, whey, gainer), rappel calories |
 | `js/app-coach.js` | Coach IA en conversation, actions applicables, « Demandes pour Claude » |
@@ -97,8 +99,12 @@ S = {
   weights: [{ date, kg }],
   firstWorkoutDate, lastAdjust,
   planning: { weeks: [{ id, start, end, note }], overrides: { date: 'lyon'|'paris' }, gyms: { lyon, paris } },
-  courses: { store, budget, coefs, stock, swap, exclude, prices, priceDates, bought, boughtWeek,
-             parisBought, crous {leger, normal, copieux}, wheyDoses, eco, days, crousDays },
+  courses: { store, coefs, stock, swap, exclude, prices, priceDates, bought, boughtWeek,
+             parisBought, crous {leger, normal, copieux}, wheyDoses,
+             freezerSlots 2, freezer: [{ id, name, recipe, form 'burritos'|'', portions, frozen, days, eaten, arrival }],
+             stays: { idSemaine: { arrive 'sam'|'dim', leave 'ven'|'sam', skipWed, noCrous {date}, s1, s2, done {s1, s2}, inventory } },
+             gear: { asked, have { faitout, poele, boites, alu, marqueur, sacs } }, cooking: null | { wid, which, step, timers },
+             (anciens champs gardés mais plus utilisés : budget, eco, days, crousDays) },
   programV: 3, ideas: [ textes pour Claude ], chat: [ messages du coach ],
   gainer: { name, doseG 285, k 1070, p 30, c 230, f 5, milkMl 500 }
 }
@@ -171,25 +177,34 @@ S = {
 - **Suggestions** de collations selon ce qui reste et l'heure (12 idées sans IA), et « ✨ Idées par Gemini ».
 - **Rappel calories** : à partir de 17 h, bandeau si j'ai plus de 500 kcal de retard. Dans Programme, explication pour créer un rappel avec l'automatisation Raccourcis de l'iPhone : une PWA iOS ne peut pas envoyer de notifications toute seule.
 
-### 🛒 Courses & semaine
+### 🛒 Courses & semaine (refait le 12 décembre 2026)
 
-- Lieu de la semaine (Lyon ou Paris), salle, semaine IAE en cours. Bouton « Changer » pour forcer un jour.
-- **À Paris :** carte de conseils pour manger chez mes parents, et petits extras à acheter (avoine, beurre de cacahuète, skyr, whey si le pot est vide).
-- **Liste de courses pour la prochaine semaine à Lyon :**
-  - choix de la semaine, du magasin (Lidl, Aldi, Super U, Franprix, avec un coefficient de prix), du budget (20, 30, 40 € ou libre), du nombre de jours à Lyon et de midis au CROUS, et d'une version économique ;
-  - le calcul part de mes objectifs, enlève les midis CROUS et les doses de whey, puis remplit avec des aliments jusqu'à couvrir les besoins ;
-  - a) stock de Lyon : produits secs, je coche ce que j'ai déjà ;
-  - b) frais : quantités arrondies aux paquets, tout est fini avant de repartir ;
-  - total estimé par rapport au budget, ce qui est déjà dans le panier, apports moyens par jour obtenus avec la liste.
-- **Boutons :**
-  - 👨‍🍳 Plan cuisine (quoi cuisiner quel jour) ;
-  - 🥇 Protéines les moins chères ;
-  - 🧾 Photo du ticket : Gemini lit le ticket et met à jour mes prix ;
-  - 🏷️ Prix ;
-  - 🔁 **Mes produits** : remplacer un produit de base par un autre (dinde au lieu de poulet, semoule au lieu de pâtes…), avec conversion automatique des quantités, et « Je n'aime pas » pour exclure ;
-  - 🍳 **Recettes** : 16 recettes plaque + micro-ondes avec macros, ingrédients et étapes, filtrées selon ma liste, avec un bouton pour les noter comme repas ;
-  - 🔍 Prix par code-barres (Open Prices).
-- **Base de prix :** 18 produits de base, 17 produits de remplacement, estimations Lidl, modifiables.
+Ma vie à Lyon : j'arrive le samedi ou le dimanche, je repars le vendredi soir ou le samedi. **Un seul plein de courses en arrivant.** Les produits secs restent au placard, le frais doit être fini avant de partir. Plaque 3 feux + micro-ondes, congélateur de colocation (2 places par défaut, réglable de 1 à 8). Midi en semaine : CROUS à 1 € (plat + 2 accompagnements). 2 sessions cuisine : une grosse le jour d'arrivée (1 h 30 - 2 h), une petite le mercredi soir (30-40 min). Budget : le moins cher possible tant que 3 600 kcal et 180 g de protéines sont tenus. Matériel déclaré : poêle et 6 boîtes, pas de faitout (l'appli le conseille).
+
+- **Lieu de la semaine** (Lyon ou Paris) et carte Paris (conseils + extras) : inchangés.
+- **🧰 Matériel conseillé** (une seule fois, puis bouton « Matériel ») : faitout 5 L, poêle, boîtes en verre peu profondes, alu, marqueur, sacs de congélation. Calcule ce qui manque.
+- **🗓️ Ma semaine à Lyon** : jour d'arrivée (sam/dim) et de départ (ven soir/sam) en un clic. L'appli compte les repas :
+  - jour d'arrivée : midi (repas d'arrivée), collation, dîner, soir ;
+  - jours suivants : petit-déj, midi (CROUS en semaine IAE, sinon plat maison), collation, dîner, soir ;
+  - départ vendredi soir : petit-déj, CROUS, vide-frigo pour la route ; départ samedi : petit-déj + omelette vide-frigo.
+  - Plats des 2 sessions : choisis automatiquement (les moins chers, jamais ceux de la semaine précédente, cuisine différente entre les 2). Bouton « Changer ». Case « Je saute la session du mercredi ».
+- **Règles de sécurité (strictes, ANSES / sante.fr / Santé Canada)** :
+  - frigo 3 jours (jour de cuisson = jour 0) : la session 1 couvre jusqu'à J+3, la session 2 (mercredi) couvre jusqu'au samedi ;
+  - au froid moins de 2 h après la cuisson, boîtes peu profondes ;
+  - congélateur 60 jours pour les plats (2-3 mois), 30 jours pour les burritos ; jamais recongeler ;
+  - féculents toujours cuits au moment ; avertissement riz cuit à l'avance (burritos) ;
+  - session 2 : légumineuses, œufs, conserves, saucisses fumées (date limite longue). Viande crue utilisée mercredi → note « vérifie la date limite » ou « à congeler en rentrant ».
+- **🧊 Congélateur** : boîtes avec contenu, date, date limite ; jamais plus que le nombre de places. La session 1 « cuisine double » pour remplir les places libres (2 boîtes max). Repas d'arrivée = boîte marquée (inventaire) ou la plus ancienne ; s'il ne reste rien, la session 2 fait 1 portion de plus. Une boîte qui expirerait avant le séjour suivant est placée d'office dans le plan. « Mangé » retire une boîte (gardée 120 jours dans l'historique pour que le plan reste stable).
+- **📅 Plan jour par jour** : chaque repas avec sa source (CROUS / frigo / tout juste cuisiné / congélateur / express / préparé la veille / vide-frigo), date limite des boîtes, féculent à cuire, conseil CROUS du jour (2 accompagnements : fromage + laitage si la journée manque de protéines, etc.) et ce qu'il faut emporter (shaker de whey si 2 doses par jour, skyr si besoin). Bouton « Pas de CROUS » pour un jour férié. Total kcal / protéines par jour.
+- **Ajustement automatique** des jours complets : fromage blanc le soir puis skyr au CROUS pour les protéines, tartines pour les calories. Les paquets arrondis au-dessus sont répartis sur la semaine (fromage blanc, lait, pain), le reste va au vide-frigo.
+- **👨‍🍳 Mode session cuisine** (`S.courses.cooking`, reprend après fermeture) : étapes une par une avec quantités totales, gros boutons, minuteurs multiples (bip + vibration), écran gardé allumé (wake lock), étiquettes à écrire sur chaque boîte (contenu + date + « FRIGO, à manger au plus tard le… » ou « CONGÉLATEUR »). « Terminé » range les boîtes au congélateur.
+- **🛒 Liste de courses** par rayon : paquets, prix, notes (date limite, congélation, fruits pas trop mûrs), plan B du placard (pâtes + thon), épices de la semaine, doses de whey. Total à la caisse, ce qui est vraiment mangé et le coût par jour (+ CROUS à 1 €). « Mon placard à Lyon » : produits secs déjà là.
+- **📦 Inventaire de départ** : placard, congélateur (mangé / repas d'arrivée), frais restant avec alerte. Bannière la veille et le jour du départ.
+- **🍳 Recettes** : 37 recettes (13 plats de session qui se congèlent, 14 express, petit-déj, collations, vide-frigo) ; filtres, cuisine, macros et coût par portion calculés depuis les ingrédients.
+- **🥇 Protéines par prix** : prix pour 100 g de protéines (lentilles, fromage blanc, cuisses de poulet, œufs, thon…).
+- Gardés : photo du ticket (Gemini), prix et coefficients des magasins, Mes produits (remplacements, « Je n'aime pas »), prix par code-barres.
+- **Base de prix** : 18 produits de base, 17 de remplacement, 19 ajoutés pour les recettes (cuisses de poulet, bœuf haché 15 %, saucisses fumées, oignons, carottes, poivrons, citrons, ail, emmental, beurre, lentilles corail, tomates concassées, concentré, lait de coco, petits pois, moutarde, bouillon, sauce soja, miel). Estimations Lidl, à corriger avec les tickets.
+- **Repas** (seul changement hors Courses) : la carte CROUS affiche le conseil du jour tiré du plan.
 
 ### 📈 Progrès
 
@@ -330,7 +345,9 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
 
 - **Pas encore testé en vrai sur mon iPhone avec ma clé Gemini :** le coach IA, les questions de la photo de repas, la caméra. Tout a été testé dans un navigateur, avec des réponses simulées.
 - Les valeurs du gainer (285 g = 1070 kcal pour une dose de 4 mesures) viennent de l'étiquette trouvée en ligne. Je dois les vérifier sur mon pot quand je l'aurai acheté (Programme → Compléments).
-- Les prix des courses sont des estimations Lidl, à corriger avec mes tickets.
+- Les prix des courses sont des estimations Lidl (cuisses de poulet ≈ 4,49 € le kg, à vérifier), à corriger avec mes tickets.
+- Le plan des courses est calculé par règles (pas un vrai solveur) : il vise les objectifs à ±5 % sur les jours complets et part des produits les moins chers.
+- Les valeurs du CROUS (900 kcal, 35 g de protéines par défaut) sont des estimations modifiables dans Programme → Courses.
 - iPhone : pas de vraies notifications (d'où l'astuce avec Raccourcis). Le minuteur peut être mis en pause par iOS si l'écran se verrouille ; il se recale au retour dans l'appli.
 - Les fiches coach sont génériques : les machines de Fitness Park varient selon les marques.
 - Les paliers des machines (5 kg) peuvent ne pas correspondre à ta salle : corrige-les dans Programme.
@@ -361,6 +378,11 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
    - fiches coach pour les 115 exercices, alternatives rangées par matériel, 9 nouveaux exercices ;
    - « Salle bondée », « Envie de changer » (versions B), séance bonus « Bras & Épaules » ;
    - nouvelles consignes d'effort ; coach IA mis à jour avec ces règles.
+6. Version 5 (12 décembre 2026), onglet Courses :
+   - ma semaine à Lyon (arrivée sam/dim, départ ven/sam), plan jour par jour, règle des 3 jours ;
+   - congélateur (places réglables, repas d'arrivée), mode session cuisine avec minuteurs et étiquettes ;
+   - 37 recettes, liste de courses optimisée par rayon, protéines par prix pour 100 g ;
+   - inventaire de départ, matériel conseillé, conseil CROUS du jour (aussi dans Repas).
 
 ## 9. Comment je veux qu'on travaille pour la suite
 
