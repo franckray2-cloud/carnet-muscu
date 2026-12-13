@@ -1,10 +1,10 @@
 /* Service worker : l'appli marche hors ligne.
    Stratégie : on sert d'abord la version en cache (rapide à la salle), puis on la met à jour en arrière-plan. */
-const CACHE = 'carnet-muscu-v9';
+const CACHE = 'carnet-muscu-v10';
 const IMG_CACHE = 'carnet-muscu-img';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
-  './js/exercises.js', './js/guides.js', './js/data.js', './js/courses-data.js', './js/recettes.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/courses.js', './js/semaine.js', './js/app-courses.js', './js/app-seance.js', './js/app-meals.js', './js/app-coach.js', './js/app.js',
+  './js/exercises.js', './js/guides.js', './js/fiches.js', './js/data.js', './js/courses-data.js', './js/recettes.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/courses.js', './js/semaine.js', './js/app-courses.js', './js/app-seance.js', './js/app-meals.js', './js/app-coach.js', './js/app.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'
 ];
 

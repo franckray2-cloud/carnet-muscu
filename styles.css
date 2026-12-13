@@ -377,3 +377,5 @@ ul.errs li:last-child { border-bottom: 0; }
 .ck-timer.done { background: #3a2c12; border-color: #6a5220; }
 .total-box .big-num { font-size: 28px; font-weight: 800; }
 .grow { flex: 1; min-width: 0; }
+
+.sense { background: #13301f; border: 1px solid #2c6a45; color: #c8f2d8; border-radius: 10px; padding: 8px 10px; margin: 8px 0; }

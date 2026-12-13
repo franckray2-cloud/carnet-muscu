@@ -13,10 +13,14 @@ function exInfoHtml(name, def) {
     '<div class="small">' + (info.prim.length ? musclesText(info) : '<span class="muted">Muscles non renseignés.</span>') +
     '<div class="legend" style="margin-top:6px"><span><i style="background:var(--mp)"></i>principal</span><span><i style="background:var(--ms)"></i>secondaire</span></div></div></div>';
   if (G) {
-    h += '<div class="guide"><h3>⚙️ Réglages</h3><p class="small">' + esc(G.r) + '</p>' +
+    h += '<div class="guide">' + (G.mu ? '<h3>💪 Ce qui travaille</h3><p class="small">' + esc(G.mu) + '</p>' : '') +
+      '<h3>⚙️ Réglages</h3><p class="small">' + esc(G.r) + '</p>' +
       '<h3>🧍 Placement</h3><p class="small">' + esc(G.pl) + '</p>' +
+      (G.arms ? '<h3>🦾 Coudes et bras</h3><p class="small">' + esc(G.arms) + '</p>' : '') +
       '<h3>▶️ Le mouvement</h3><ol class="tips">' + G.mv.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
-      '<h3>⚠️ Erreurs fréquentes</h3><ul class="errs">' + G.er.map(x => '<li><span class="bad-t">✗ ' + esc(x[0]) + '</span><br><span class="ok-t">✓ ' + esc(x[1]) + '</span></li>').join('') + '</ul></div>';
+      (G.sense ? '<div class="sense small">✅ ' + esc(G.sense) + '</div>' : '') +
+      (G.wrong && G.wrong.length ? '<h3>🩹 Si ça tire ailleurs</h3><ul class="errs">' + G.wrong.map(x => '<li><span class="bad-t">Ça tire dans : ' + esc(x[0]) + '</span><br>c’est que ' + esc(x[1]) + '<br><span class="ok-t">→ corrige : ' + esc(x[2]) + '</span></li>').join('') + '</ul>' : '') +
+      (G.er && G.er.length ? '<h3>⚠️ Erreurs fréquentes</h3><ul class="errs">' + G.er.map(x => '<li><span class="bad-t">✗ ' + esc(x[0]) + '</span><br><span class="ok-t">✓ ' + esc(x[1]) + '</span></li>').join('') + '</ul>' : '') + '</div>';
   } else if (info.tips.length) h += '<h3>Bien l’exécuter</h3><ul class="tips">' + info.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
   if (info.imgs.length) {
     h += '<div class="ex-photos">' + info.imgs.map((u, k) =>
