@@ -477,3 +477,587 @@ F('Relevés de jambes chaise romaine', {
   sense: 'Tu dois sentir le bas du ventre, sous le nombril.',
   wrong: [['Haut des cuisses ou hanches', 'tu montes juste les genoux sans enrouler le bassin', 'enroule le bassin en haut'], ['Bas du dos', 'tu balances les jambes', 'descente lente, pause en bas'], ['Épaules', 'tu t’affaisses entre les appuis', 'pousse dans les appuis, épaules basses']]
 });
+
+/* =================== ALTERNATIVES : pectoraux, épaules, triceps =================== */
+F('Développé couché prise neutre haltères', {
+  mu: 'Les pectoraux et les triceps, avec l’avant des épaules. La prise neutre ménage les épaules.',
+  r: 'Banc plat. Haltères posés sur les cuisses, allonge-toi en les ramenant avec les genoux.',
+  pl: 'Pieds à plat, omoplates serrées et basses, petit cambré naturel, tête sur le banc.',
+  arms: 'Paumes face à face du début à la fin. Coudes près du corps, à 30-45°, toujours sous les poignets (avant-bras verticaux). En bas, les haltères frôlent les côtés de la poitrine, au niveau des tétons.',
+  mv: ['Descends en 2 secondes le long du corps.', 'Arrête à l’étirement des pecs.', 'Pousse vers le haut en soufflant, sans cogner les haltères.'],
+  sense: 'Tu dois sentir la poitrine et l’arrière des bras.',
+  wrong: [['Devant de l’épaule', 'coudes qui s’écartent', 'coudes près du corps, c’est l’intérêt de cette prise'], ['Poignets', 'haltères qui basculent', 'serre les poignées, poignets droits']]
+});
+F('Pompes lestées', {
+  mu: 'Les pectoraux, les triceps et l’avant des épaules, avec les abdos qui gainent.',
+  r: 'Sans lest au début. Ensuite : un disque posé sur le haut du dos (entre les omoplates, demande de l’aide) ou un gilet lesté.',
+  pl: 'Mains au sol un peu plus larges que les épaules, doigts vers l’avant, sous la ligne des épaules. Corps droit de la tête aux talons : fesses et abdos serrés. Regard vers le sol, un peu devant les mains.',
+  arms: 'Coudes à 45° du corps (une flèche, pas un T). En bas, les avant-bras sont verticaux et les coudes un peu derrière les mains.',
+  mv: ['Descends en 2 secondes jusqu’à ce que la poitrine frôle le sol.', 'Pousse le sol en soufflant jusqu’aux bras tendus.', 'Le corps monte d’un bloc.'],
+  sense: 'Tu dois sentir la poitrine et l’arrière des bras.',
+  wrong: [['Bas du dos', 'bassin qui s’affaisse', 'serre fesses et abdos'], ['Poignets', 'mains trop en avant', 'mains sous les épaules, ou poignées de pompes'], ['Devant de l’épaule', 'coudes à 90°', 'coudes à 45°']]
+});
+F('Développé incliné barre', {
+  mu: 'Le haut des pectoraux et l’avant des épaules, avec les triceps.',
+  r: 'Banc incliné à 30° (le plus bas des crans inclinés si possible). Barre au-dessus des yeux quand tu es allongé. Sécurités ou partenaire.',
+  pl: 'Fesses au fond du siège, pieds à plat, omoplates serrées et basses, petit cambré.',
+  arms: 'Mains un peu plus larges que les épaules : avant-bras verticaux en bas. Coudes à 45-60°. La barre descend sur le haut de la poitrine, sous les clavicules. Barre au creux de la paume, poignets droits.',
+  mv: ['Décroche bras tendus.', 'Descends en 2 secondes jusqu’à frôler le haut de la poitrine.', 'Pousse en soufflant, la barre remonte au-dessus du menton.'],
+  sense: 'Tu dois sentir le haut des pecs, sous la clavicule.',
+  wrong: [['Surtout les épaules', 'banc trop redressé', 'baisse à 30°'], ['Cou ou gorge', 'barre qui descend trop haut', 'vise sous les clavicules']]
+});
+F('Machine développé incliné', {
+  mu: 'Le haut des pectoraux et l’avant des épaules, avec les triceps, en sécurité.',
+  r: 'Siège réglé pour que les poignées soient au niveau du haut de la poitrine (sous les clavicules) au départ.',
+  pl: 'Dos et tête collés, pieds à plat, omoplates serrées.',
+  arms: 'Coudes à 45-60°, sous les poignées. Poignets droits.',
+  mv: ['Pousse vers le haut et l’avant en soufflant, sans verrouiller.', 'Reviens en 2 secondes jusqu’à l’étirement.'],
+  sense: 'Tu dois sentir le haut de la poitrine.',
+  wrong: [['Épaules', 'siège trop bas (poignées au niveau du cou)', 'remonte le siège']]
+});
+F('Développé incliné poulie', {
+  mu: 'Le haut des pectoraux, avec une tension constante grâce aux câbles.',
+  r: 'Deux poulies basses, poignées simples. Banc incliné à 30° placé au milieu, entre les poulies.',
+  pl: 'Allongé, omoplates serrées, pieds à plat.',
+  arms: 'Coudes à 45-60°, avant-bras dans l’axe des câbles. Les mains se rejoignent au-dessus du haut de la poitrine.',
+  mv: ['Pousse vers le haut en rapprochant les mains.', 'Serre une demi-seconde.', 'Redescends en 2-3 secondes jusqu’à l’étirement.'],
+  sense: 'Tu dois sentir le haut de la poitrine.',
+  wrong: [['Épaules', 'coudes trop écartés', 'coudes à 45-60°']]
+});
+F('Développé militaire Smith', {
+  mu: 'L’avant et le milieu des épaules, avec les triceps.',
+  r: 'Banc à dossier presque droit (80°) placé pour que la barre descende juste devant le visage, au niveau du menton.',
+  pl: 'Dos collé au dossier, pieds à plat, abdos serrés.',
+  arms: 'Mains un peu plus larges que les épaules. Coudes sous la barre, un peu devant le corps. Avant-bras verticaux.',
+  mv: ['Pousse la barre vers le haut en soufflant.', 'Redescends en 2 secondes jusqu’au menton.'],
+  sense: 'Tu dois sentir le dessus des épaules.',
+  wrong: [['Bas du dos', 'tu te cambres', 'abdos serrés, allège'], ['Épaules qui pincent', 'barre derrière la tête', 'toujours devant']]
+});
+F('Développé militaire barre debout', {
+  mu: 'Les épaules et les triceps, avec tout le corps qui gaine (abdos, fessiers).',
+  r: 'Barre dans le rack à hauteur du haut de la poitrine.',
+  pl: 'Debout, pieds largeur de hanches, fesses et abdos serrés. Barre posée sur le haut de la poitrine.',
+  arms: 'Mains juste plus larges que les épaules, avant-bras verticaux, coudes un peu devant la barre.',
+  mv: ['Pousse la barre droit vers le haut ; recule un peu la tête pour la laisser passer.', 'Quand elle passe le front, avance la tête sous la barre.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir les épaules et les triceps.',
+  wrong: [['Bas du dos', 'tu te cambres en arrière', 'serre fesses et abdos, allège']]
+});
+F('Développé Arnold', {
+  mu: 'L’avant et le milieu des épaules, avec les triceps. La rotation allonge le mouvement.',
+  r: 'Banc à dossier presque droit (80°).',
+  pl: 'Assis, dos collé, pieds à plat.',
+  arms: 'Départ : haltères devant le visage, paumes vers toi, coudes devant. En montant, ouvre les coudes sur les côtés et tourne les paumes vers l’avant. En haut, paumes vers l’avant.',
+  mv: ['Monte en tournant les poignets.', 'Bras presque tendus en haut.', 'Redescends en faisant la rotation inverse, en 2 secondes.'],
+  sense: 'Tu dois sentir le devant et le côté des épaules.',
+  wrong: [['Épaule qui pince', 'trop lourd', 'allège : c’est un exercice de précision']]
+});
+F('Développé épaules poulie', {
+  mu: 'Les épaules, avec une tension constante.',
+  r: 'Deux poulies basses, poignées simples. Banc droit entre les poulies.',
+  pl: 'Assis, dos droit, pieds à plat.',
+  arms: 'Coudes un peu devant le corps, sous les poignets. Mains à hauteur des oreilles au départ.',
+  mv: ['Pousse vers le haut en soufflant.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir les épaules.',
+  wrong: [['Bas du dos', 'tu te cambres', 'abdos serrés']]
+});
+F('Élévations latérales assis', {
+  mu: 'Le milieu de l’épaule. Assis, tu ne peux pas tricher avec les jambes.',
+  r: 'Au bout d’un banc, haltères légers.',
+  pl: 'Assis, buste droit ou très légèrement penché en avant, pieds à plat.',
+  arms: 'Coudes légèrement pliés et bloqués, un peu devant le corps (20-30°). Le coude mène le mouvement et reste au niveau de la main ou au-dessus.',
+  mv: ['Monte jusqu’à l’horizontale.', 'Pause d’une demi-seconde.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le côté de l’épaule.',
+  wrong: [['Trapèzes', 'épaules qui montent', 'épaules basses, allège']]
+});
+F('Élévations latérales penché sur banc', {
+  mu: 'Le milieu de l’épaule, travaillé en position étirée.',
+  r: 'Banc incliné à 30-45°, un haltère.',
+  pl: 'Allongé sur le côté contre le dossier, ou debout de côté, buste penché, une main sur le banc.',
+  arms: 'Coude légèrement plié et bloqué. Le bras monte jusqu’à être vertical (ou à 90° du buste).',
+  mv: ['Départ : haltère devant les cuisses, épaule étirée.', 'Monte en arc de cercle.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le côté de l’épaule, étiré en bas.',
+  wrong: [['Trapèzes', 'tu montes trop haut', 'arrête quand le bras est perpendiculaire au buste']]
+});
+F('Rowing menton poulie', {
+  mu: 'Le milieu des épaules et les trapèzes.',
+  r: 'Poulie basse, barre droite ou corde.',
+  pl: 'Debout, pieds largeur de hanches, à 30 cm de la machine.',
+  arms: 'Prise large (au moins largeur d’épaules, plus large que la barre classique). Les coudes mènent et montent sur les côtés jusqu’à hauteur d’épaule, pas plus haut. Les coudes restent au-dessus des poignets.',
+  mv: ['Tire vers le haut en montant les coudes.', 'Arrête quand les coudes sont à hauteur d’épaule.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir le haut et le côté des épaules.',
+  wrong: [['Épaule qui pince à l’avant', 'prise trop serrée ou coudes trop hauts', 'prise large, coudes à l’horizontale maximum']]
+});
+F('Écarté haltères', {
+  mu: 'Les pectoraux, en position étirée.',
+  r: 'Banc plat, haltères légers.',
+  pl: 'Allongé, omoplates serrées, pieds à plat.',
+  arms: 'Coudes légèrement pliés (20-30°) et bloqués. Paumes face à face. Les bras s’ouvrent en arc de cercle, coudes un peu plus bas que les épaules en bas.',
+  mv: ['Ouvre les bras en 2-3 secondes jusqu’à l’étirement des pecs.', 'Referme en arc de cercle au-dessus de la poitrine.'],
+  sense: 'Tu dois sentir la poitrine s’étirer.',
+  wrong: [['Devant de l’épaule', 'descente trop basse', 'arrête quand les coudes sont au niveau du banc'], ['Triceps', 'tu plies et tends les bras', 'angle de coude fixe']]
+});
+F('Écarté poulie basse vers le haut', {
+  mu: 'Le haut des pectoraux.',
+  r: 'Deux poulies tout en bas, poignées simples.',
+  pl: 'Debout entre les poulies, un pas en avant, buste droit.',
+  arms: 'Coudes légèrement pliés et bloqués. Les mains partent près des hanches, paumes vers l’avant, et montent en arc de cercle jusqu’à la hauteur du menton.',
+  mv: ['Monte les mains vers le haut et le centre.', 'Serre une demi-seconde.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le haut de la poitrine.',
+  wrong: [['Épaules', 'tu lèves les bras au-dessus de la tête', 'arrête au niveau du menton']]
+});
+F('Écarté incliné haltères', {
+  mu: 'Le haut des pectoraux, en position étirée.',
+  r: 'Banc incliné à 30°, haltères légers.',
+  pl: 'Omoplates serrées, pieds à plat.',
+  arms: 'Coudes légèrement pliés et bloqués, paumes face à face.',
+  mv: ['Ouvre les bras en arc jusqu’à l’étirement.', 'Referme au-dessus du haut de la poitrine.'],
+  sense: 'Tu dois sentir le haut de la poitrine s’étirer.',
+  wrong: [['Devant de l’épaule', 'descente trop basse', 'arrête à l’étirement confortable']]
+});
+F('Pompes pieds surélevés', {
+  mu: 'Le haut des pectoraux et les épaules, avec les triceps.',
+  r: 'Pieds sur un banc (30-50 cm de haut).',
+  pl: 'Mains au sol un peu plus larges que les épaules, corps droit et gainé.',
+  arms: 'Coudes à 45°, avant-bras verticaux en bas.',
+  mv: ['Descends jusqu’à frôler le sol avec le haut de la poitrine.', 'Pousse en soufflant.'],
+  sense: 'Tu dois sentir le haut de la poitrine et les épaules.',
+  wrong: [['Bas du dos', 'bassin qui tombe', 'serre fesses et abdos']]
+});
+F('Pompes piquées', {
+  mu: 'Les épaules et les triceps (comme un développé militaire au poids du corps).',
+  r: 'Au sol, ou pieds sur un banc pour plus de difficulté.',
+  pl: 'Fesses hautes : le corps forme un V à l’envers. Mains un peu plus larges que les épaules.',
+  arms: 'Coudes vers l’arrière, à 45°, pas écartés.',
+  mv: ['Descends la tête vers le sol, devant les mains (triangle tête-mains).', 'Pousse pour remonter.'],
+  sense: 'Tu dois sentir le dessus des épaules.',
+  wrong: [['Cou', 'tête qui tombe entre les mains', 'tête devant les mains']]
+});
+F('Dips aux barres parallèles', {
+  mu: 'Le bas des pectoraux et les triceps, avec l’avant des épaules.',
+  r: 'Barres parallèles (largeur des épaules environ).',
+  pl: 'Bras tendus, épaules basses. Buste penché en avant (20-30°) pour les pecs, plus droit pour les triceps.',
+  arms: 'Coudes qui reculent près du corps. Descends jusqu’aux bras à l’horizontale.',
+  mv: ['Descends en 2-3 secondes.', 'Arrête à 90° au coude.', 'Pousse en soufflant.'],
+  sense: 'Tu dois sentir le bas de la poitrine et les triceps.',
+  wrong: [['Devant de l’épaule', 'trop bas ou épaules qui montent', 'arrête à 90°, épaules basses']]
+});
+F('Pompes serrées', {
+  mu: 'Les triceps, avec le centre des pectoraux.',
+  r: 'Au sol (sur les genoux si c’est trop dur).',
+  pl: 'Mains largeur d’épaules ou un peu moins, sous les épaules. Corps gainé.',
+  arms: 'Coudes collés au corps, ils reculent le long des côtes.',
+  mv: ['Descends jusqu’à frôler le sol.', 'Pousse en soufflant.'],
+  sense: 'Tu dois sentir l’arrière des bras.',
+  wrong: [['Poignets', 'mains trop serrées (en diamant)', 'mains largeur d’épaules']]
+});
+F('Extension nuque barre EZ', {
+  mu: 'Les triceps, surtout le long chef, très étirés.',
+  r: 'Banc à dossier droit, barre EZ.',
+  pl: 'Assis, dos collé, abdos serrés.',
+  arms: 'Mains serrées sur les parties inclinées. Coudes pointés vers le plafond, largeur d’épaules, près de la tête. Seuls les avant-bras bougent.',
+  mv: ['Descends la barre derrière la tête en 2-3 secondes.', 'Remonte jusqu’aux bras tendus.'],
+  sense: 'Tu dois sentir l’arrière du bras très étiré.',
+  wrong: [['Coudes', 'coudes qui s’écartent', 'serre-les, allège'], ['Bas du dos', 'tu te cambres', 'dos collé']]
+});
+F('Extension triceps allongé poulie', {
+  mu: 'Les triceps, avec une tension constante.',
+  r: 'Banc plat devant une poulie basse, barre EZ ou corde.',
+  pl: 'Allongé, tête vers la poulie.',
+  arms: 'Bras inclinés vers la tête (20-30°), coudes serrés et fixes. Seuls les avant-bras bougent.',
+  mv: ['Tends les bras.', 'Reviens en 2-3 secondes jusqu’à l’étirement.'],
+  sense: 'Tu dois sentir l’arrière du bras.',
+  wrong: [['Coudes', 'coudes qui s’écartent', 'serre-les']]
+});
+F('Machine triceps', {
+  mu: 'Les triceps.',
+  r: 'Siège réglé pour que tes coudes soient en face de l’axe de rotation de la machine.',
+  pl: 'Arrière des bras à plat sur le coussin, dos droit.',
+  arms: 'Coudes fixes sur le coussin, largeur d’épaules.',
+  mv: ['Tends les bras en soufflant.', 'Serre.', 'Reviens en 2 secondes.'],
+  sense: 'Tu dois sentir l’arrière des bras.',
+  wrong: [['Coude', 'coude pas en face de l’axe', 'règle le siège']]
+});
+F('Extension triceps barre en V', {
+  mu: 'Les triceps.',
+  r: 'Poulie haute, barre en V.',
+  pl: 'Face à la machine, buste un peu penché.',
+  arms: 'Coudes collés aux flancs, fixes. Poignets droits.',
+  mv: ['Pousse vers le bas jusqu’aux bras tendus.', 'Remonte en 2 secondes.'],
+  sense: 'Tu dois sentir l’arrière des bras.',
+  wrong: [['Épaules', 'coudes qui avancent', 'coudes collés, allège']]
+});
+F('Extension triceps prise inversée', {
+  mu: 'Les triceps, surtout le chef médial.',
+  r: 'Poulie haute, barre droite.',
+  pl: 'Face à la machine.',
+  arms: 'Paumes vers le haut, mains largeur d’épaules. Coudes collés aux flancs.',
+  mv: ['Pousse vers le bas.', 'Remonte en 2 secondes.'],
+  sense: 'Tu dois sentir l’arrière du bras, près du coude.',
+  wrong: [['Poignets', 'trop lourd', 'allège : cette prise est plus faible']]
+});
+F('Développé couché prise serrée', {
+  mu: 'Les triceps, avec les pectoraux.',
+  r: 'Banc plat, barre. Sécurités réglées.',
+  pl: 'Comme le développé couché : omoplates serrées, pieds à plat.',
+  arms: 'Mains largeur d’épaules (pas plus serré). Coudes près du corps (20-30°). La barre descend sur le bas de la poitrine.',
+  mv: ['Descends en 2 secondes.', 'Pousse en soufflant.'],
+  sense: 'Tu dois sentir l’arrière des bras.',
+  wrong: [['Poignets', 'mains trop serrées', 'largeur d’épaules']]
+});
+
+/* =================== ALTERNATIVES : dos =================== */
+F('Tirage vertical machine', {
+  mu: 'Le grand dorsal, avec le milieu du dos et les biceps.',
+  r: 'Siège et boudin réglés pour bloquer les cuisses ; tu attrapes les poignées bras tendus.',
+  pl: 'Buste droit ou légèrement penché en arrière, poitrine sortie.',
+  arms: 'Coudes qui descendent vers les flancs, un peu devant le corps. Avant-bras verticaux.',
+  mv: ['Descends d’abord les épaules, puis tire jusqu’au haut de la poitrine.', 'Serre une demi-seconde.', 'Remonte en 2-3 secondes jusqu’à l’étirement.'],
+  sense: 'Tu dois sentir les côtés du dos.',
+  wrong: [['Biceps', 'tu tires avec les mains', 'pense coudes vers les poches']]
+});
+F('Tirage unilatéral poulie', {
+  mu: 'Le grand dorsal, un côté à la fois, avec un grand étirement.',
+  r: 'Poulie haute, poignée simple. À genoux ou assis sous la poulie.',
+  pl: 'Buste droit, légèrement penché vers le côté qui travaille au départ.',
+  arms: 'Le coude descend le long du flanc jusqu’à la hanche. Paume vers l’avant ou face à toi.',
+  mv: ['Départ bras tendu, laisse l’épaule monter (étirement).', 'Tire le coude vers la hanche.', 'Remonte en 2-3 secondes.'],
+  sense: 'Tu dois sentir le côté du dos, de l’aisselle à la taille.',
+  wrong: [['Biceps', 'tu tires avec la main', 'pense coude vers la hanche']]
+});
+F('Tirage vertical supination', {
+  mu: 'Le grand dorsal et les biceps (paumes vers toi).',
+  r: 'Barre droite, boudin réglé sur les cuisses.',
+  pl: 'Buste légèrement penché en arrière, poitrine sortie.',
+  arms: 'Mains largeur d’épaules, paumes vers toi. Coudes qui descendent devant le corps, vers les hanches.',
+  mv: ['Tire la barre vers le haut de la poitrine.', 'Remonte en 2-3 secondes.'],
+  sense: 'Tu dois sentir le bas du dos (les côtés) et les biceps.',
+  wrong: [['Coudes ou avant-bras', 'trop lourd', 'allège, mains largeur d’épaules']]
+});
+F('Tractions', {
+  mu: 'Le grand dorsal et le milieu du dos, avec les biceps.',
+  r: 'Barre fixe. Si tu fais moins de 5 reps, utilise la version assistée.',
+  pl: 'Suspendu bras tendus, jambes croisées ou droites, abdos serrés.',
+  arms: 'Mains un peu plus larges que les épaules. Les coudes descendent vers les flancs.',
+  mv: ['Descends d’abord les épaules.', 'Tire la poitrine vers la barre, menton au-dessus.', 'Redescends en 2-3 secondes jusqu’aux bras tendus.'],
+  sense: 'Tu dois sentir les côtés du dos.',
+  wrong: [['Épaules', 'tu restes à moitié en bas', 'descends jusqu’aux bras tendus'], ['Bas du dos', 'tu balances', 'abdos serrés, mouvement lent']]
+});
+F('Rowing T-bar appuyé', {
+  mu: 'Le milieu du dos et le grand dorsal, sans charger le bas du dos.',
+  r: 'Coussin de poitrine réglé pour que tes bras soient tendus vers les poignées.',
+  pl: 'Poitrine collée au coussin, pieds bien calés.',
+  arms: 'Prise neutre : coudes près du corps. Prise large : coudes à 60-70°.',
+  mv: ['Tire les coudes vers l’arrière.', 'Serre une seconde.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le milieu du dos.',
+  wrong: [['Biceps', 'tu tires avec les mains', 'pense coudes']]
+});
+F('Rowing machine unilatéral', {
+  mu: 'Le milieu du dos et le grand dorsal, un côté à la fois.',
+  r: 'Comme le rowing machine : poignées à hauteur du bas de la poitrine.',
+  pl: 'Poitrine collée au coussin.',
+  arms: 'Coude près du corps, qui recule dans l’axe de la poignée.',
+  mv: ['Tire un coude vers l’arrière.', 'Serre une seconde.', 'Reviens en 2-3 secondes.'],
+  sense: 'Tu dois sentir le côté du dos qui travaille.',
+  wrong: [['Bas du dos', 'tu tournes le buste', 'poitrine collée']]
+});
+F('Rowing barre buste penché', {
+  mu: 'Tout le dos, avec le bas du dos qui tient la position.',
+  r: 'Barre au sol ou au rack.',
+  pl: 'Pieds largeur de hanches, genoux pliés, buste penché à 45° ou plus, dos plat.',
+  arms: 'Mains un peu plus larges que les épaules. Tire la barre vers le nombril, coudes à 45°.',
+  mv: ['Tire la barre vers le ventre.', 'Serre une seconde.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir le milieu du dos.',
+  wrong: [['Bas du dos', 'dos qui s’arrondit ou buste qui remonte', 'allège, dos plat'], ['Biceps', 'tu tires avec les mains', 'pense coudes']]
+});
+F('Rowing Smith', {
+  mu: 'Le milieu du dos, avec la barre guidée.',
+  r: 'Barre réglée à mi-cuisse.',
+  pl: 'Buste penché à 45°, dos plat, genoux pliés.',
+  arms: 'Mains un peu plus larges que les épaules, coudes à 45°.',
+  mv: ['Tire la barre vers le ventre.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir le milieu du dos.',
+  wrong: [['Bas du dos', 'dos rond', 'allège, dos plat']]
+});
+F('Pull-over poulie haute corde', {
+  mu: 'Le grand dorsal, sans les biceps.',
+  r: 'Poulie haute, corde.',
+  pl: 'Face à la machine, un pas en arrière, buste penché en avant (30-45°), dos plat.',
+  arms: 'Bras presque tendus, coudes légèrement pliés et bloqués. Les mains descendent en arc de cercle jusqu’aux cuisses.',
+  mv: ['Descends la corde vers les cuisses en arc.', 'Serre une seconde.', 'Remonte en 2-3 secondes jusqu’à l’étirement.'],
+  sense: 'Tu dois sentir les côtés du dos.',
+  wrong: [['Triceps', 'tu plies et tends les coudes', 'angle de coude fixe']]
+});
+F('Pull-over haltère', {
+  mu: 'Le grand dorsal et les pectoraux, en position étirée.',
+  r: 'Banc plat, un haltère tenu à deux mains.',
+  pl: 'Allongé en travers ou le long du banc, pieds au sol.',
+  arms: 'Coudes légèrement pliés et bloqués. L’haltère passe au-dessus de la poitrine puis derrière la tête.',
+  mv: ['Descends l’haltère derrière la tête en 2-3 secondes.', 'Ramène-le au-dessus de la poitrine.'],
+  sense: 'Tu dois sentir l’étirement sous les aisselles.',
+  wrong: [['Épaules', 'descente trop profonde', 'arrête à l’étirement confortable']]
+});
+F('Tirage bras tendus barre', {
+  mu: 'Le grand dorsal, sans les biceps.',
+  r: 'Poulie haute, barre droite.',
+  pl: 'Face à la machine, buste penché à 30°, dos plat.',
+  arms: 'Bras presque tendus, mains largeur d’épaules.',
+  mv: ['Descends la barre en arc jusqu’aux cuisses.', 'Remonte en 2-3 secondes.'],
+  sense: 'Tu dois sentir les côtés du dos.',
+  wrong: [['Triceps', 'tu plies les coudes', 'coudes fixes']]
+});
+F('Oiseau poulie', {
+  mu: 'L’arrière des épaules, avec une tension constante.',
+  r: 'Deux poulies à hauteur d’épaule, sans poignée (tiens le câble) ou poignées simples. Câbles croisés.',
+  pl: 'Debout entre les poulies, au centre.',
+  arms: 'Bras presque tendus à hauteur d’épaule. Ouvre les bras sur les côtés.',
+  mv: ['Ouvre les bras jusqu’à l’alignement avec le corps.', 'Reviens en 2 secondes.'],
+  sense: 'Tu dois sentir l’arrière des épaules.',
+  wrong: [['Trapèzes', 'épaules qui montent', 'épaules basses']]
+});
+F('Oiseau allongé sur banc incliné', {
+  mu: 'L’arrière des épaules, sans tricher avec le buste.',
+  r: 'Banc incliné à 30-45°, haltères légers.',
+  pl: 'Allongé sur le ventre, poitrine sur le dossier.',
+  arms: 'Coudes légèrement pliés et bloqués. Ouvre les bras sur les côtés, perpendiculaires au buste.',
+  mv: ['Monte jusqu’à l’alignement avec le dos.', 'Pause.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir l’arrière des épaules.',
+  wrong: [['Trapèzes', 'tu serres les omoplates', 'pense « bras qui s’écartent »']]
+});
+F('Rowing inversé', {
+  mu: 'Le milieu du dos et l’arrière des épaules, au poids du corps.',
+  r: 'Barre de Smith ou du rack à hauteur de taille.',
+  pl: 'Sous la barre, corps droit et gainé, talons au sol.',
+  arms: 'Mains un peu plus larges que les épaules. Coudes à 45°.',
+  mv: ['Tire la poitrine vers la barre.', 'Redescends en 2 secondes.'],
+  sense: 'Tu dois sentir le milieu du dos.',
+  wrong: [['Bas du dos', 'bassin qui tombe', 'serre fesses et abdos']]
+});
+F('Pull-over barre EZ', {
+  mu: 'Le grand dorsal et les pectoraux, en position étirée.',
+  r: 'Banc plat, barre EZ légère.',
+  pl: 'Allongé, pieds au sol.',
+  arms: 'Mains largeur d’épaules, coudes légèrement pliés et bloqués.',
+  mv: ['Descends la barre derrière la tête en 2-3 secondes.', 'Ramène-la au-dessus de la poitrine.'],
+  sense: 'Tu dois sentir l’étirement sous les aisselles.',
+  wrong: [['Coudes', 'tu plies les coudes', 'angle fixe']]
+});
+
+/* =================== ALTERNATIVES : biceps =================== */
+F('Curl barre EZ', {
+  mu: 'Les biceps, avec le brachial.',
+  r: 'Barre EZ (plus douce pour les poignets que la barre droite).',
+  pl: 'Debout, pieds largeur de hanches, buste droit.',
+  arms: 'Mains largeur d’épaules sur les parties inclinées. Coudes collés aux flancs, fixes.',
+  mv: ['Monte la barre en soufflant.', 'Serre une demi-seconde.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir les biceps.',
+  wrong: [['Bas du dos', 'tu balances', 'allège'], ['Épaules', 'coudes qui avancent', 'coudes collés']]
+});
+F('Curl barre droite', {
+  mu: 'Les biceps.',
+  r: 'Barre droite.',
+  pl: 'Debout, buste droit.',
+  arms: 'Mains largeur d’épaules, paumes vers l’avant. Coudes collés aux flancs.',
+  mv: ['Monte en soufflant.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir les biceps.',
+  wrong: [['Poignets', 'la barre droite tord les poignets', 'passe à la barre EZ']]
+});
+F('Curl poulie basse', {
+  mu: 'Les biceps, avec une tension constante.',
+  r: 'Poulie basse, barre droite ou EZ.',
+  pl: 'Face à la machine, à 30 cm, buste droit.',
+  arms: 'Coudes collés aux flancs, fixes.',
+  mv: ['Monte la barre vers la poitrine.', 'Serre.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir les biceps.',
+  wrong: [['Bas du dos', 'tu te penches en arrière', 'allège']]
+});
+F('Curl pupitre barre EZ', {
+  mu: 'Les biceps, en position étirée.',
+  r: 'Pupitre réglé pour que tes aisselles soient calées en haut du coussin.',
+  pl: 'Assis, arrière des bras à plat sur le pupitre.',
+  arms: 'Mains largeur d’épaules sur la barre EZ, coudes fixes sur le coussin.',
+  mv: ['Monte en soufflant.', 'Redescends en 3 secondes sans verrouiller en bas.'],
+  sense: 'Tu dois sentir le biceps, surtout en bas.',
+  wrong: [['Coude', 'descente trop rapide', 'descente lente']]
+});
+F('Curl concentré', {
+  mu: 'Les biceps, un bras à la fois.',
+  r: 'Assis au bout d’un banc, un haltère.',
+  pl: 'Jambes écartées, buste penché.',
+  arms: 'L’arrière du bras appuyé contre l’intérieur de la cuisse. Le coude ne bouge pas.',
+  mv: ['Monte l’haltère vers l’épaule.', 'Serre une seconde.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le biceps.',
+  wrong: [['Épaule', 'tu soulèves l’épaule', 'bras collé à la cuisse']]
+});
+F('Curl marteau incliné', {
+  mu: 'Le brachial et l’avant-bras, en position étirée.',
+  r: 'Banc incliné à 45-60°.',
+  pl: 'Dos collé au dossier, bras qui pendent.',
+  arms: 'Paumes face à face. Coudes fixes, bras verticaux.',
+  mv: ['Monte les haltères.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le côté du bras.',
+  wrong: [['Devant de l’épaule', 'trop lourd', 'allège']]
+});
+F('Curl marteau pupitre', {
+  mu: 'Le brachial et l’avant-bras.',
+  r: 'Pupitre, un haltère.',
+  pl: 'Aisselle calée en haut du pupitre.',
+  arms: 'Paume face au côté (pouce vers le haut), bras à plat sur le coussin.',
+  mv: ['Monte l’haltère.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le côté du bras.',
+  wrong: [['Coude', 'descente trop rapide', 'descente lente']]
+});
+F('Curl inversé barre EZ', {
+  mu: 'Les avant-bras et le brachial.',
+  r: 'Barre EZ, plus légère que pour un curl normal.',
+  pl: 'Debout, buste droit.',
+  arms: 'Paumes vers le sol, mains largeur d’épaules. Coudes collés, poignets droits.',
+  mv: ['Monte la barre.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir le dessus des avant-bras.',
+  wrong: [['Poignets', 'poignets qui cassent', 'allège']]
+});
+
+/* =================== ALTERNATIVES : jambes et abdos =================== */
+F('Squat Smith', {
+  mu: 'Les quadriceps et les fessiers.',
+  r: 'Barre à hauteur des épaules. Butées réglées juste sous ta position la plus basse.',
+  pl: 'Barre sur le haut du dos (pas sur la nuque). Pieds un peu en avant de la barre, largeur de hanches.',
+  arms: 'Mains un peu plus larges que les épaules, coudes sous la barre.',
+  mv: ['Descends en 2-3 secondes jusqu’à cuisses parallèles.', 'Pousse avec tout le pied.'],
+  sense: 'Tu dois sentir les cuisses et les fessiers.',
+  wrong: [['Genoux', 'genoux qui rentrent', 'genoux dans l’axe des pieds'], ['Bas du dos', 'dos qui s’arrondit en bas', 'descends moins bas']]
+});
+F('Squat barre', {
+  mu: 'Les quadriceps, les fessiers, avec le dos qui tient.',
+  r: 'Barre au rack à hauteur du haut de la poitrine. Sécurités juste sous ta position la plus basse.',
+  pl: 'Barre sur le haut du dos. Pieds largeur d’épaules, pointes un peu ouvertes.',
+  arms: 'Mains un peu plus larges que les épaules, coudes sous la barre.',
+  mv: ['Descends en poussant les fesses en arrière et les genoux vers l’avant.', 'Cuisses parallèles.', 'Remonte en poussant le sol.'],
+  sense: 'Tu dois sentir les cuisses et les fessiers.',
+  wrong: [['Bas du dos', 'dos rond', 'descends moins bas, allège']]
+});
+F('Goblet squat', {
+  mu: 'Les quadriceps et les fessiers, en apprenant la bonne position.',
+  r: 'Un haltère tenu contre la poitrine.',
+  pl: 'Pieds largeur d’épaules, pointes un peu ouvertes.',
+  arms: 'Haltère tenu à la verticale contre le sternum, coudes vers le bas.',
+  mv: ['Descends entre tes genoux, buste droit.', 'Remonte en poussant le sol.'],
+  sense: 'Tu dois sentir les cuisses.',
+  wrong: [['Genoux', 'genoux qui rentrent', 'pousse-les vers l’extérieur']]
+});
+F('Fentes bulgares haltères', {
+  mu: 'Les quadriceps et les fessiers, une jambe à la fois.',
+  r: 'Banc derrière toi, haltères.',
+  pl: 'Pied arrière posé sur le banc, pied avant un grand pas devant.',
+  arms: 'Haltères le long du corps, bras tendus.',
+  mv: ['Descends le genou arrière vers le sol.', 'Remonte en poussant avec le pied avant.'],
+  sense: 'Tu dois sentir la cuisse et le fessier de la jambe avant.',
+  wrong: [['Genou avant', 'pied trop proche du banc', 'avance le pied']]
+});
+F('Soulevé de terre roumain Smith', {
+  mu: 'Les ischio-jambiers et les fessiers.',
+  r: 'Barre réglée à mi-cuisse.',
+  pl: 'Pieds sous la barre, genoux légèrement pliés et fixes, dos plat.',
+  arms: 'Mains à l’extérieur des cuisses, bras tendus.',
+  mv: ['Pousse les fesses en arrière.', 'Descends jusqu’à l’étirement.', 'Remonte en poussant les hanches.'],
+  sense: 'Tu dois sentir l’arrière des cuisses.',
+  wrong: [['Bas du dos', 'dos rond', 'descends moins bas']]
+});
+F('Extension lombaire 45° lestée', {
+  mu: 'Les fessiers et les ischios, avec les muscles du bas du dos.',
+  r: 'Coussin réglé juste sous le haut des cuisses (au pli de la hanche).',
+  pl: 'Pieds calés, corps droit.',
+  arms: 'Disque ou haltère tenu contre la poitrine.',
+  mv: ['Descends en pliant les hanches.', 'Remonte jusqu’à l’alignement du corps, pas plus.'],
+  sense: 'Tu dois sentir les fessiers et l’arrière des cuisses.',
+  wrong: [['Bas du dos', 'tu te cambres en haut', 'arrête à l’alignement']]
+});
+F('Hip thrust barre', {
+  mu: 'Les fessiers surtout.',
+  r: 'Banc derrière toi, barre avec un coussin sur les hanches.',
+  pl: 'Haut du dos contre le banc, pieds à plat largeur de hanches.',
+  arms: 'Mains sur la barre pour la stabiliser.',
+  mv: ['Pousse les hanches vers le haut.', 'Serre les fesses une seconde.', 'Redescends.'],
+  sense: 'Tu dois sentir les fessiers.',
+  wrong: [['Bas du dos', 'tu te cambres en haut', 'menton rentré, bassin enroulé']]
+});
+F('Leg curl debout unilatéral', {
+  mu: 'Les ischio-jambiers, une jambe à la fois.',
+  r: 'Genou en face de l’axe de la machine, boudin juste au-dessus du talon.',
+  pl: 'Debout, buste contre l’appui.',
+  arms: 'Mains sur les poignées.',
+  mv: ['Plie le genou.', 'Redescends en 2-3 secondes.'],
+  sense: 'Tu dois sentir l’arrière de la cuisse.',
+  wrong: [['Bas du dos', 'tu te cambres', 'allège']]
+});
+F('Mollets Smith', {
+  mu: 'Les mollets.',
+  r: 'Barre de Smith sur le haut du dos, une marche ou un disque sous les pointes.',
+  pl: 'Pointes sur la marche, talons dans le vide.',
+  arms: 'Mains sur la barre.',
+  mv: ['Descends les talons, pause de 2 secondes.', 'Monte sur les pointes.'],
+  sense: 'Tu dois sentir le mollet.',
+  wrong: [['Genoux', 'tu plies les genoux', 'jambes tendues']]
+});
+F('Mollets assis machine', {
+  mu: 'Les mollets, surtout le soléaire (partie basse).',
+  r: 'Coussin réglé sur le bas des cuisses, juste au-dessus des genoux.',
+  pl: 'Pointes sur la marche, talons dans le vide.',
+  arms: 'Mains sur le levier.',
+  mv: ['Descends les talons, pause de 2 secondes.', 'Monte sur les pointes.'],
+  sense: 'Tu dois sentir le bas du mollet.',
+  wrong: [['Pieds', 'rebond en bas', 'pause en bas']]
+});
+F('Presse à cuisses unilatérale', {
+  mu: 'Les quadriceps et les fessiers, une jambe à la fois.',
+  r: 'Comme la presse : dossier à 45°.',
+  pl: 'Un pied au milieu de la plateforme, l’autre posé au sol ou sur le cadre.',
+  arms: 'Mains sur les poignées.',
+  mv: ['Descends en 2-3 secondes.', 'Pousse avec tout le pied.'],
+  sense: 'Tu dois sentir la cuisse.',
+  wrong: [['Bas du dos', 'tu descends trop bas', 'arrête plus haut']]
+});
+F('Mollets unilatéral haltère', {
+  mu: 'Les mollets, une jambe à la fois.',
+  r: 'Une marche, un haltère.',
+  pl: 'Pointe d’un pied sur la marche, talon dans le vide.',
+  arms: 'Haltère dans la main du même côté, l’autre main au mur.',
+  mv: ['Descends le talon, pause de 2 secondes.', 'Monte sur la pointe.'],
+  sense: 'Tu dois sentir le mollet.',
+  wrong: [['Genou', 'tu plies le genou', 'jambe tendue']]
+});
+F('Relevés de jambes suspendu', {
+  mu: 'Les abdos, surtout le bas, avec la prise qui travaille.',
+  r: 'Barre fixe.',
+  pl: 'Suspendu bras tendus, épaules engagées (pas relâchées).',
+  arms: 'Mains largeur d’épaules.',
+  mv: ['Monte les genoux en enroulant le bassin.', 'Redescends lentement sans balancer.'],
+  sense: 'Tu dois sentir le bas du ventre.',
+  wrong: [['Hanches', 'tu montes juste les cuisses', 'enroule le bassin']]
+});
+F('Machine abdos', {
+  mu: 'Les abdominaux.',
+  r: 'Siège réglé pour que les poignées soient à hauteur des épaules.',
+  pl: 'Dos contre le dossier, pieds calés.',
+  arms: 'Mains sur les poignées, bras fixes.',
+  mv: ['Enroule le dos vers l’avant en soufflant.', 'Reviens lentement.'],
+  sense: 'Tu dois sentir le ventre.',
+  wrong: [['Bras', 'tu tires avec les bras', 'bras fixes']]
+});
+F('Roue abdominale', {
+  mu: 'Les abdominaux, qui gainent.',
+  r: 'Roue, à genoux sur un tapis.',
+  pl: 'Mains sur la roue sous les épaules, dos légèrement arrondi.',
+  arms: 'Bras tendus.',
+  mv: ['Roule vers l’avant sans creuser le dos.', 'Reviens en contractant les abdos.'],
+  sense: 'Tu dois sentir le ventre.',
+  wrong: [['Bas du dos', 'le dos se creuse', 'va moins loin']]
+});
+F('Crunch inversé', {
+  mu: 'Le bas des abdominaux.',
+  r: 'Banc plat ou sol.',
+  pl: 'Allongé, mains de chaque côté du banc.',
+  arms: 'Mains qui tiennent le banc.',
+  mv: ['Ramène les genoux vers la poitrine en décollant le bassin.', 'Redescends lentement.'],
+  sense: 'Tu dois sentir le bas du ventre.',
+  wrong: [['Bas du dos', 'élan', 'mouvement lent']]
+});
