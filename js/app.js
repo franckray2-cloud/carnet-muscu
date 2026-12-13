@@ -1,7 +1,7 @@
 /* Carnet muscu — interface. */
 'use strict';
 
-const APP_VERSION = '9';
+const APP_VERSION = '10';
 let S = Store.load();
 applyWhey(S);
 const ui = {
@@ -878,6 +878,22 @@ function drawExChart() {
 /* =========================================================
    ONGLET 4 — PROGRAMME ET RÉGLAGES
    ========================================================= */
+/* Page « Crédits des images » : source, auteur, licence et lien pour chaque photo, et la chaîne de chaque vidéo. */
+function creditsHtml() {
+  const c = IMG_CREDITS;
+  const names = Object.keys(EX_LIB).sort((a, b) => a.localeCompare(b, 'fr'));
+  let h = '<h2>📜 Crédits des images et vidéos</h2>' +
+    '<p class="small"><b>Photos</b> : ' + esc(c.source) + ' · auteur : ' + esc(c.author) + ' · licence : ' + esc(c.license) + ' · <a href="' + c.url + '" target="_blank" rel="noopener">lien</a>. Copiées dans l’appli et réduites (aucune autre modification).</p>' +
+    '<p class="small">Pas de photo libre exacte pour 3 exercices (élévations latérales poulie et machine, pompes piquées) : la fiche montre seulement la vidéo.</p>' +
+    '<p class="small"><b>Vidéos</b> : hébergées par YouTube (lecteur youtube-nocookie), propriété de leurs chaînes. L’appli ne les copie pas.</p><ul class="credits small">';
+  names.forEach(n => {
+    const e = EX_LIB[n], v = typeof EX_VIDEOS !== 'undefined' ? EX_VIDEOS[n] : null;
+    h += '<li><b>' + esc(n) + '</b><br>' +
+      (e.img ? '📷 <a href="' + c.url + '/tree/main/exercises/' + encodeURIComponent(e.img) + '" target="_blank" rel="noopener">' + esc(e.img) + '</a> (' + esc(c.license) + ')' : '📷 pas de photo') +
+      (v ? '<br>🎬 <a href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener">' + esc(v.ch) + '</a> · ' + esc(v.t) : '') + '</li>';
+  });
+  return h + '</ul>';
+}
 function renderProgramme() {
   const t = S.targets, st = S.settings;
   if (!S.program.sessions[ui.progSession]) ui.progSession = sessionOrder()[0];
@@ -917,6 +933,8 @@ function renderProgramme() {
 
   h += '<div class="card"><h2>Sauvegarde</h2><p class="small" style="margin-top:0">Tes données sont uniquement sur ce téléphone. Exporte une sauvegarde de temps en temps (Fichiers / Drive / mail).</p>' +
     '<div class="row"><button class="btn" data-act="export">⬇️ Exporter</button><label class="btn ghost">⬆️ Importer<input type="file" accept="application/json,.json" data-change="import" hidden></label></div></div>';
+
+  h += '<div class="card"><h2>Crédits des images et vidéos</h2><p class="small" style="margin-top:0">D’où viennent les photos et les vidéos des fiches exercices.</p><button class="btn ghost block" data-act="credits">📜 Voir les crédits</button></div>';
 
   h += '<div class="card"><h2>Réinitialiser</h2><button class="btn ghost block" data-act="reset-program">Revenir au programme de départ</button><div class="spacer"></div>' +
     '<button class="btn danger block" data-act="reset-all">Tout effacer (séances, repas, pesées…)</button></div>' +
@@ -980,6 +998,7 @@ function saveEx() {
    ========================================================= */
 const ACT = {
   'close-sheet': () => closeSheet(),
+  credits: () => openSheet(creditsHtml() + '<div class="sheet-actions"><button class="btn" data-act="close-sheet">Fermer</button></div>'),
   'timer-add': () => Timer.add(30),
   'timer-sub': () => Timer.add(-15),
   'timer-stop': () => Timer.stop(),

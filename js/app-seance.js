@@ -25,19 +25,29 @@ function exInfoHtml(name, def) {
   if (info.imgs.length) {
     h += '<div class="ex-photos">' + info.imgs.map((u, k) =>
       '<figure><img src="' + u + '" alt="" loading="lazy" onerror="this.parentNode.classList.add(\'noimg\')"><figcaption>' + (k ? 'Arrivée' : 'Départ') + '</figcaption></figure>').join('') + '</div>' +
-      '<p class="muted small" style="margin-top:2px">Photos d’illustration (base libre « free-exercise-db ») : la machine de ta salle peut être un peu différente. Elles demandent internet la première fois.</p>';
+      '<p class="muted small" style="margin-top:2px">Photos d’illustration (base libre « free-exercise-db ») : la machine de ta salle peut être un peu différente.</p>';
   }
+  h += exVideoHtml(name);
   const range = def ? def.repMin + '-' + def.repMax : null;
   h += '<h3>🎯 Dans ton programme</h3><ul class="tips">' +
     (range ? '<li>' + (def.sets || 3) + ' séries de ' + range + ' reps, repos ' + fmtRest(def.rest) + '. Quand tu fais ' + def.repMax + ' reps sur toutes les séries, l’appli te dit de monter.</li>' : '') +
     '<li>' + esc(Coach.effort(S, name, def)) + '</li><li>Descente contrôlée (2 secondes), montée franche. La technique ne casse jamais.</li></ul>';
-  h += '<a class="btn ghost block" href="' + ExLib.ytUrl(name) + '" target="_blank" rel="noopener">▶️ Voir des vidéos d’exécution (YouTube)</a>';
+  h += '<a class="btn ghost block" href="' + ExLib.ytUrl(name) + '" target="_blank" rel="noopener">🔎 Chercher d’autres vidéos (YouTube)</a>';
   const hist = Coach.history(S, name);
   if (hist.length) {
     const best = hist.reduce((b, x) => { const m = Coach.metric(x.sets, x.type); return m > b.m ? { m, x } : b; }, { m: -1, x: null });
     h += '<p class="small">Déjà fait ' + hist.length + ' fois · dernière : ' + esc(setsText(hist[0].sets, hist[0].type)) + (hist[0].type === 'weight' ? ' · record (1RM estimé) : <b>' + fmtNum(best.m, 1) + ' kg</b>' : '') + '</p>';
   }
   return h;
+}
+/* Vidéo de la fiche : lecteur YouTube intégré (youtube-nocookie). Hors connexion : message clair. */
+function exVideoHtml(name) {
+  const v = typeof EX_VIDEOS !== 'undefined' ? EX_VIDEOS[name] : null;
+  if (!v) return '';
+  const head = '<h3>🎬 La vidéo</h3>';
+  if (!navigator.onLine) return head + '<div class="video-off small">📴 Tu es hors connexion : la vidéo s’affichera quand tu auras internet. Les photos et la fiche marchent sans réseau.</div>';
+  return head + '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v.id) + '?rel=0&playsinline=1" title="' + esc(v.t) + '" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>' +
+    '<p class="muted small" style="margin-top:2px">' + esc(v.ch) + ' · « ' + esc(v.t) + ' » (en anglais, regarde surtout les gestes).</p>';
 }
 function openExInfo(name, def) {
   openSheet(exInfoHtml(name, def) + '<div class="sheet-actions"><button class="btn" data-act="close-sheet">Fermer</button></div>');

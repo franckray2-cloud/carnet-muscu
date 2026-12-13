@@ -1,8 +1,8 @@
 /* Bibliothèque d'exercices : alternatives (même mouvement), photos, muscles ciblés, conseils.
-   Photos : base libre de droits « free-exercise-db » (domaine public), chargées par internet puis gardées en cache. */
+   Photos : base libre de droits « free-exercise-db » (domaine public), copiées dans img/exercices/ et mises en cache à l’installation. */
 'use strict';
 
-const EX_IMG_BASE = 'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises/';
+const EX_IMG_BASE = 'img/exercices/';
 
 /* Muscles affichés sur le schéma. */
 const MUSCLE_LABELS = {
@@ -73,10 +73,10 @@ const EX_LIB_RAW = {
   'Développé militaire barre debout':      ['epaule', 'Standing_Military_Press', 'weight', 2.5, null, 'Serre fessiers et abdos : le corps doit rester droit comme une planche.'],
   'Développé Arnold':                      ['epaule', 'Arnold_Dumbbell_Press', 'weight', 2],
   'Développé épaules poulie':              ['epaule', 'Seated_Cable_Shoulder_Press', 'weight', 2.5],
-  'Élévations latérales poulie basse':     ['lateral', 'Cable_Seated_Lateral_Raise', 'weight', 1, null, 'Un bras à la fois, poulie derrière toi ou devant : tension constante.'],
+  'Élévations latérales poulie basse':     ['lateral', null, 'weight', 1, null, 'Un bras à la fois, poulie derrière toi ou devant : tension constante.'],
   'Élévations latérales haltères':         ['lateral', 'Side_Lateral_Raise', 'weight', 1],
   'Élévations latérales assis':            ['lateral', 'Seated_Side_Lateral_Raise', 'weight', 1, null, 'Assis, impossible de tricher avec les jambes.'],
-  'Élévations latérales machine':          ['lateral', 'Side_Lateral_Raise', 'weight', 2.5, null, 'Épaules alignées avec l’axe de la machine.'],
+  'Élévations latérales machine':          ['lateral', null, 'weight', 2.5, null, 'Épaules alignées avec l’axe de la machine.'],
   'Élévations latérales penché sur banc':  ['lateral', 'One-Arm_Incline_Lateral_Raise', 'weight', 1],
   'Rowing menton poulie':                  ['lateral', 'Upright_Cable_Row', 'weight', 2.5, ['deltS', 'traps'], 'Prise large, monte les coudes jusqu’aux épaules, pas plus haut.'],
   'Écarté poulie vis-à-vis':               ['ecarte', 'Cable_Crossover', 'weight', 2.5],
@@ -103,7 +103,7 @@ const EX_LIB_RAW = {
   'Tirage vertical machine':               ['dosV', 'Full_Range-Of-Motion_Lat_Pulldown', 'weight', 2.5],
   'Tirage unilatéral poulie':              ['dosV', 'One_Arm_Lat_Pulldown', 'weight', 2.5],
   'Tirage vertical supination':            ['dosV', 'Underhand_Cable_Pulldowns', 'weight', 2.5, null, 'Paumes vers toi : les biceps aident davantage.'],
-  'Tractions assistées':                   ['dosV', 'Pullups', 'assisted', 5],
+  'Tractions assistées':                   ['dosV', 'Band_Assisted_Pull-Up', 'assisted', 5],
   'Tractions':                             ['dosV', 'Pullups', 'bodyweight', 2.5],
   'Rowing poitrine appuyée machine':       ['dosH', 'Leverage_High_Row', 'weight', 2.5, null, 'Poitrine collée au support : le bas du dos est protégé, tu peux aller très lourd.'],
   'Rowing haltères banc incliné':          ['dosH', 'Dumbbell_Incline_Row', 'weight', 2],
@@ -165,7 +165,7 @@ const EX_LIB_RAW = {
   /* Ajouts : au moins une alternative par type de matériel quand c'est possible */
   'Pompes pieds surélevés':                ['pecHaut', 'Decline_Push-Up', 'bodyweight', 2.5],
   'Pompes piquées':                        ['epaule', null, 'bodyweight', 2.5],
-  'Dips aux barres parallèles':            ['tri', 'Parallel_Bar_Dip', 'bodyweight', 2.5, ['triceps', 'chest']],
+  'Dips aux barres parallèles':            ['tri', 'Dips_-_Chest_Version', 'bodyweight', 2.5, ['triceps', 'chest']],
   'Pompes serrées':                        ['tri', 'Push-Ups_-_Close_Triceps_Position', 'bodyweight', 2.5],
   'Rowing inversé':                        ['dosH', 'Inverted_Row', 'bodyweight', 2.5],
   'Pull-over barre EZ':                    ['pullover', 'Bent-Arm_Barbell_Pullover', 'weight', 2.5],
@@ -197,7 +197,7 @@ const ExLib = {
       sec: g ? g.s.filter(m => !((e && e.prim) || g.p).includes(m)) : [],
       tips: (e && e.tip ? [e.tip] : []).concat(g ? g.tips : []),
       compound: g ? g.c : false,
-      imgs: e && e.img ? [EX_IMG_BASE + e.img + '/0.jpg', EX_IMG_BASE + e.img + '/1.jpg'] : [],
+      imgs: e && e.img ? [EX_IMG_BASE + e.img + '-0.jpg', EX_IMG_BASE + e.img + '-1.jpg'] : [],
       eq: this.eq(name), stretch: this.stretch(name), guide: (typeof EX_GUIDES !== 'undefined' && EX_GUIDES[name]) || null
     };
   },

@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 9, cache `carnet-muscu-v12`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
+Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 10, cache `carnet-muscu-v13`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -35,7 +35,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 9, ca
 - Appli en ligne (GitHub Pages) : **https://franckray2-cloud.github.io/carnet-muscu/**. Chaque push sur `main` est en ligne en 1 à 2 minutes.
 - Pas de framework, pas d'étape de build : HTML, CSS et JavaScript « vanilla », chargés directement.
 - **À chaque mise à jour, il faut obligatoirement :**
-  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v12'` → v13, v14…), sinon l'iPhone garde l'ancienne version ;
+  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v13'` → v14, v15…). Si tu ajoutes une photo dans `img/exercices/`, ajoute-la aussi à la liste `IMGS` de `sw.js`, sinon l'iPhone garde l'ancienne version ;
   2. ajouter tout nouveau fichier JS à la liste `FILES` de `sw.js` et à `index.html` ;
   3. augmenter `APP_VERSION` en haut de `js/app.js` quand la version visible change (elle est affichée tout en bas de l'onglet Programme).
 - La mise à jour se fait toute seule : le service worker vérifie s'il y a une nouvelle version à chaque ouverture et toutes les 30 minutes, puis recharge l'appli. Il ne recharge pas pendant un minuteur de repos.
@@ -49,11 +49,12 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 9, ca
 |---|---|
 | `index.html` | Barre du haut (titre, pastille « Hors ligne », lieu Lyon/Paris, bouton **💬 Coach**), zone `#view`, minuteur de repos (−15 s, +30 s, Passer), 5 onglets, feuille modale `#sheet`, toast |
 | `styles.css` | Thème sombre, mobile d'abord. Variables CSS (`--mp`, `--ms`, `--mb`, `--mbody` pour les couleurs des muscles), cartes, `#sheet.tall` (86vh, pour le coach) |
-| `sw.js` | Service worker : hors ligne. Fichiers de l'appli servis depuis le cache puis mis à jour en arrière-plan ; la page elle-même passe d'abord par le réseau (2 s max). Photos d'exercices (cdn.jsdelivr.net) en cache permanent `carnet-muscu-img`. Gemini et Open Food Facts toujours en direct |
+| `sw.js` | Service worker : hors ligne. Fichiers de l'appli servis depuis le cache puis mis à jour en arrière-plan ; la page elle-même passe d'abord par le réseau (2 s max). Depuis la version 10, les 218 photos d'exercices (`img/exercices/`, liste `IMGS`) sont mises en cache dès l'installation (environ 4 Mo) ; l'ancien cache `carnet-muscu-img` est supprimé. Gemini, Open Food Facts et les vidéos YouTube toujours en direct |
 | `manifest.webmanifest` + `icons/` | Installation sur l'écran d'accueil |
 | `js/exercises.js` | Bibliothèque d'exercices, schéma des muscles (SVG), type de matériel (`ExLib.eq`), étirement (`ExLib.stretch`), `heavyFree` |
 | `js/guides.js` | Fiches coach de **tous** les exercices (`EX_GUIDES`) : matériel, étirement (0-2), réglages, placement, mouvement, erreurs. Fixe aussi les paliers réels (machines guidées : 5 kg). Doit être chargé juste après `exercises.js` |
 | `js/fiches.js` | Fiches approfondies des 115 exercices (versions 8-9) : `F(nom, { mu, r, pl, arms, mv, sense, wrong, er })` complète `EX_GUIDES`. `mu` = muscles expliqués simplement, `arms` = coudes et bras (angles, ce qui bouge), `sense` = « Tu dois sentir… », `wrong` = [[où ça tire, cause probable, correction]]. Réglages des machines donnés par rapport au corps, jamais en numéro de cran. Chargé juste après `guides.js` |
+| `js/videos.js` | Version 10 : `EX_VIDEOS` (nom → `{ id, ch, t }`), une vidéo YouTube courte (< 5 min) par exercice, vérifiée par oEmbed le 13 décembre 2026 (existe, intégrable, titre conforme). `IMG_CREDITS` : source, auteur, licence et lien des photos. Chargé après `fiches.js`. Ne fait pas partie de la sauvegarde |
 | `js/data.js` | Programme par défaut v3 (`buildDefaultProgram`, `PROGRAM_V = 3`, 4 séances + « Bras & Épaules » + versions B), aliments, collations, cibles, gainer, whey, modèles Gemini |
 | `js/courses-data.js` | Planning Lyon/Paris, CROUS, magasins, base de prix (avec durée de conservation `life`, `frozen`, `cat: 'viande'`, `longDlc`), produits de remplacement |
 | `js/recettes.js` | 37 recettes structurées (`RECIPES`) : plats de session 1 et 2, express, petit-déj, collations ; `CUISINES`, `SIDES` (féculents cuits au moment), `BURRITO`, `RICE_WARNING` |
@@ -146,9 +147,11 @@ S = {
   - badge du matériel (Machine guidée / Poulie / Haltères / Barre / Poids du corps) et « 🧲 étire bien le muscle » ;
   - schéma des muscles ;
   - ⚙️ Réglages, 🧍 Placement, ▶️ Le mouvement, ⚠️ Erreurs fréquentes ;
-  - photos ;
+  - photos (copiées dans `img/exercices/`, marchent sans réseau) ;
+  - 🎬 La vidéo : lecteur youtube-nocookie intégré ; hors connexion, message « la vidéo s'affichera quand tu auras internet » ;
   - 🎯 Dans ton programme (séries, reps, repos, effort) ;
-  - YouTube, record.
+  - bouton « 🔎 Chercher d'autres vidéos (YouTube) », record.
+- **Programme → Crédits des images et vidéos** : source, auteur, licence et lien de chaque photo, chaîne et titre de chaque vidéo.
 - **↻ Changer** : alternatives du même mouvement, rangées par matériel. Les groupes et les exercices qui étirent le plus passent en premier. Choix « Aujourd'hui » ou « Pour toujours » (marche aussi pour la version B).
 - **Fin de séance** : résumé (▲ / = / ▼ / ★) avec la carte « Prochaine fois » de chaque exercice, et « ✨ Bilan par Gemini ».
 - **Types d'exercice** :
@@ -264,7 +267,8 @@ Ma vie à Lyon : j'arrive le samedi ou le dimanche, je repars le vendredi soir o
 - **115 exercices** (`EX_LIB_RAW`) : `nom → [groupe, photo (ou null), type, palier, muscles principaux, astuce]`. Les alternatives d'un exercice sont les autres exercices du même groupe. Le 11 décembre 2026, 9 exercices ont été ajoutés pour couvrir plus de types de matériel : pompes pieds surélevés, pompes piquées (sans photo), dips aux barres parallèles, pompes serrées, rowing inversé, pull-over barre EZ, presse à cuisses unilatérale, mollets unilatéral haltère, relevés de jambes chaise romaine.
 - **Chaque exercice a une fiche dans `js/guides.js`**. Tout nouvel exercice doit en recevoir une avec `G(nom, matériel, étirement, réglages, placement, [étapes], [[erreur, correction]])`.
 - Paliers : haltères 2 kg (1 kg pour les élévations et l'oiseau), barre et Smith 2,5 kg, machines guidées 5 kg, poulies 2,5 kg (modifiables dans Programme).
-- Photos : base libre de droits « free-exercise-db » sur jsdelivr.
+- Photos : base libre de droits « free-exercise-db » (The Unlicense), copiées et réduites dans `img/exercices/<id>-0.jpg` et `-1.jpg` (`EX_IMG_BASE`). Vérifiées une par une le 13 décembre 2026. Changements : tractions assistées → `Band_Assisted_Pull-Up`, dips aux barres → `Dips_-_Chest_Version`. Pas de photo pour élévations latérales poulie basse et machine (les photos libres trouvées étaient fausses ou de sites interdits) ni pour pompes piquées : la fiche montre la vidéo.
+- Sources d'images autorisées, dans l'ordre : free-exercise-db, wger.de (CC-BY-SA, crédit), Everkinetic, Wikimedia Commons (CC0 / CC-BY / CC-BY-SA). **Interdit** : Google, sites de coachs (ex. Fitness Volt, même repris sur wger), banques d'images payantes, WorkoutLabs.
 - Fonctions de `ExLib` :
   - `get`, `info`, `alternatives` ;
   - `isCompound` (gros exercice ou non), `restFor` (150 s pour un gros exercice, 90 s pour l'isolation) ;
@@ -352,7 +356,7 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
   - `mealIdeas` ;
   - `coachChat` (schéma `COACH_SCHEMA` : texte + actions).
 - Messages d'erreur en français et clairs : clé invalide, quota atteint, modèle introuvable, hors ligne…
-- Autres services en ligne : Open Food Facts (code-barres des repas), Open Prices (prix par code-barres), jsdelivr (photos d'exercices). Tout le reste marche hors ligne.
+- Autres services en ligne : Open Food Facts (code-barres des repas), Open Prices (prix par code-barres), YouTube (vidéos des fiches). Tout le reste marche hors ligne, photos comprises.
 
 ## 7. Limites connues et points à surveiller
 
@@ -400,6 +404,7 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
 8. Version 7 (13 décembre 2026), lot 4 étape 2 : mode « Semaine chargée » dans Courses (pas de session cuisine, repas de 10 min, surcoût affiché), 8 recettes « 10 min ».
 9. Version 8 (13 décembre 2026), lot 4 étape 3 (1re partie) : fiches approfondies pour les 51 exercices du programme (A, B, Bras & Épaules).
 10. Version 9 (13 décembre 2026), lot 4 étape 3 terminée : fiches approfondies pour les 64 autres exercices (les 115 ont toutes les sections).
+11. Version 10 (13 décembre 2026), lot 4 étape 4 : les 114 photos vérifiées à l'œil (2 remplacées, 2 retirées), copiées dans l'appli et mises en cache ; une vidéo vérifiée par exercice, jouée dans la fiche ; page Crédits.
 
 ## 9. Comment je veux qu'on travaille pour la suite
 
