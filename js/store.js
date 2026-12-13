@@ -23,7 +23,8 @@ function defaultState() {
     programV: PROGRAM_V,
     ideas: [],             // demandes de mise à jour notées par le coach pour Claude
     chat: [],              // conversation avec le coach IA
-    gainer: deepCopy(DEFAULT_GAINER)
+    gainer: deepCopy(DEFAULT_GAINER),
+    whey: deepCopy(DEFAULT_WHEY)
   };
 }
 
@@ -65,6 +66,8 @@ function migrate(s) {
   if (!Array.isArray(out.ideas)) out.ideas = [];
   if (!Array.isArray(out.chat)) out.chat = [];
   out.gainer = Object.assign({}, d.gainer, s.gainer || {});
+  out.whey = Object.assign({}, d.whey, s.whey && typeof s.whey === 'object' ? s.whey : {});
+  if (!(out.whey.doseG > 0)) out.whey.doseG = d.whey.doseG;
   ['workouts', 'meals', 'weights'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
   if (!out.supplements || typeof out.supplements !== 'object') out.supplements = {};
   const pl = s.planning || {};

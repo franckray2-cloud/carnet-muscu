@@ -66,9 +66,10 @@ function addCrous(v) {
 /* ---------- Onglet Courses : ma semaine à Lyon ---------- */
 const SRC = {
   crous: ['🍽️', 'CROUS'], frigo: ['🥡', 'Frigo'], session: ['🔥', 'Tout juste cuisiné'], congel: ['🧊', 'Congélateur'],
-  express: ['⚡', 'Express'], veille: ['🌙', 'Préparé la veille'], maison: ['🏠', 'Maison'], vide: ['🧹', 'Vide-frigo']
+  express: ['⚡', 'Express'], veille: ['🌙', 'Préparé la veille'], maison: ['🏠', 'Maison'], vide: ['🧹', 'Vide-frigo'],
+  trajet: ['🎒', 'Kit trajet'], paris: ['🎒', 'De Paris']
 };
-const MEAL_NAMES = { pdj: 'Petit-déj', midi: 'Midi', collation: 'Collation', diner: 'Dîner', soir: 'Le soir', train: 'Avant de partir' };
+const MEAL_NAMES = { pdj: 'Petit-déj', midi: 'Midi', collation: 'Collation', diner: 'Dîner', soir: 'Le soir', train: 'Trajet du retour', trajet: 'Trajet' };
 
 function lyonWeeks() {
   const t = todayKey();
@@ -112,7 +113,7 @@ function renderCourses() {
   }
   h += weekCardHtml(plan);
   h += freezerCardHtml(plan);
-  h += shoppingCardHtml(plan);
+  h += parisKitCardHtml(plan) + shoppingCardHtml(plan);
   if (plan.avg) {
     h += '<div class="card"><h2>Ce que tu manges, par jour</h2><p class="muted small" style="margin-top:-6px">Moyenne des jours complets à Lyon (sans le jour d’arrivée ni celui du départ, où une partie des repas se prend à Paris).</p>' +
       bar('Calories', plan.avg.k, S.targets.kcal, 'kcal', 'kcal') + bar('Protéines', plan.avg.p, S.targets.prot, 'g', 'prot') +
@@ -233,6 +234,20 @@ function shoppingCardHtml(plan) {
   return h + '</div>';
 }
 
+/* Kit trajet du jour d'arrivée : à acheter à Paris avant de partir. */
+function parisKitCardHtml(plan) {
+  if (!plan.parisLines || !plan.parisLines.length) return '';
+  const kit = plan.meals.find(m => m.kind === 'kit');
+  let h = '<div class="card"><h2>🎒 À acheter à Paris avant de partir</h2><p class="muted small" style="margin-top:-4px">Ton kit trajet du ' + dayShort(plan.from) + ' : ' +
+    esc(Object.entries(kit.items).filter(([, g]) => g > 0).map(([id, g]) => qtyName(id, g)).join(' · ')) + '.</p>';
+  plan.parisLines.forEach(l => {
+    h += '<div class="gline"><span class="gbox">•</span><div class="main"><div><b>' + l.packs + ' ×</b> ' + esc(l.it.n) + ' <span class="muted small">(' + esc(l.it.packLabel) + ')</span></div>' +
+      (l.rest > 0 ? '<div class="muted small">le reste (' + esc(fmtQty(l.id, l.rest)) + ') part avec toi à Lyon : déjà déduit de la liste de Lyon</div>' : '') + '</div><span class="price">' + eur(l.cost) + '</span></div>';
+  });
+  h += '<p class="small" style="margin-bottom:0">Total : <b>' + eur(plan.parisTotal) + '</b>' + (kit.shaker ? ' · prends aussi ' + esc(kit.shaker) + ' dans ton shaker' : '') + '.</p></div>';
+  return h;
+}
+
 /* ---------- Matériel conseillé (une seule fois) ---------- */
 const GEAR = [
   ['faitout', 'Faitout de 5 L', 'indispensable pour 4 à 6 portions d’un coup', 18],
@@ -262,7 +277,7 @@ function renderPlanView() {
     const tag = d.date === plan.from ? ' · arrivée, courses et session 1' : d.date === plan.to ? ' · départ' : d.date === plan.s2Date ? (plan.st.skipWed ? ' · session 2 sautée' : ' · session 2') : '';
     h += '<div class="card day"><h2>' + dayLong(d.date) + '<span class="muted small">' + tag + '</span></h2>';
     d.meals.forEach(m => { h += mealRowHtml(plan, m); });
-    h += '<div class="day-tot small">' + (d.full ? '' : 'Repas à Lyon : ') + '<b>' + fmtNum(d.tot.k, 0) + '</b> kcal · <b>' + fmtNum(d.tot.p, 0) + '</b> g de protéines' + (d.full ? '' : ' <span class="muted">(le reste à Paris)</span>') + '</div></div>';
+    h += '<div class="day-tot small"><b>' + fmtNum(d.tot.k, 0) + '</b> kcal · <b>' + fmtNum(d.tot.p, 0) + '</b> g de protéines' + (d.full ? '' : ' <span class="muted">(avec le kit trajet ; objectif ' + fmtNum(S.targets.kcal, 0) + ' kcal)</span>') + '</div></div>';
   });
   h += '<div class="card"><h3 style="margin-top:0">Les règles du plan</h3><ul class="tips small"><li>Plat maison : au frigo, à manger dans les 3 jours (jour de cuisson = jour 0). Au froid moins de 2 h après la cuisson.</li><li>Congélateur : 2-3 mois (burritos 1 mois). Décongèle au frigo la veille ou au micro-ondes. Jamais recongeler.</li><li>Riz, pâtes, semoule, pommes de terre : cuits au moment de manger.</li><li>Pas le même menu deux semaines de suite : les plats changent automatiquement.</li></ul></div>';
   return h;
@@ -280,7 +295,12 @@ function mealRowHtml(plan, m) {
   if ((m.kind === 'collation' || m.kind === 'soir' || m.kind === 'pdj') && m.items) {
     sub.push(esc(Object.entries(m.items).filter(([, g]) => g > 0).map(([id, g]) => qtyName(id, g)).join(' · ')));
   }
-  if (m.kind === 'train' || m.kind === 'vide') sub.push(esc(Object.entries(m.items).filter(([, g]) => g > 0).map(([id, g]) => qtyName(id, g)).join(' · ')));
+  if (m.kind === 'kit' || m.kind === 'train') {
+    if (m.kind === 'kit') sub.push('À acheter à Paris avant de partir (liste dans Courses) et à manger dans le train ou avant de partir.');
+    else sub.push('Acheté avec tes courses de Lyon. Prépare-le avant de fermer la porte.');
+    if (m.shaker) sub.push('🥤 Shaker : ' + esc(m.shaker) + ', poudre sèche ; ajoute l’eau au moment de boire.');
+  }
+  if (m.kind === 'kit' || m.kind === 'train' || m.kind === 'vide') sub.push(esc(Object.entries(m.items).filter(([, g]) => g > 0).map(([id, g]) => qtyName(id, g)).join(' · ')));
   if (m.leftovers && m.leftovers.length) sub.push('🧹 Restes à finir : ' + esc(m.leftovers.map(x => qtyName(x.id, x.g)).join(', ')));
   const mm = addMacros(macrosOfItems(m.items), m.base || { k: 0, p: 0, c: 0, f: 0 });
   let btn = '';

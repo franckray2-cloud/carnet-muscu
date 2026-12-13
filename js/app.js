@@ -1,8 +1,9 @@
 /* Carnet muscu — interface. */
 'use strict';
 
-const APP_VERSION = '5';
+const APP_VERSION = '6';
 let S = Store.load();
+applyWhey(S);
 const ui = {
   tab: localStorage.getItem('cm-tab') || 'seance',
   chosenSession: null,
@@ -18,7 +19,7 @@ const ui = {
 };
 const TITLES = { seance: 'Séance', repas: 'Repas', progres: 'Progrès', programme: 'Programme et réglages', courses: 'Courses & semaine' };
 
-function save() { Store.save(S); }
+function save() { applyWhey(S); Store.save(S); }
 function $(sel, root) { return (root || document).querySelector(sel); }
 function nowHM() { const d = new Date(); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
 function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
@@ -133,11 +134,13 @@ function renderSeance() {
     '<div class="add-grid" style="margin-top:8px"><button class="btn ghost" data-act="crowd" data-key="' + sel + '"><span class="ico">👥</span>Salle bondée</button>' +
     (S.program.b && S.program.b[sel] ? '<button class="btn ghost" data-act="version-b" data-key="' + sel + '"><span class="ico">🔀</span>Envie de changer</button>' : '') + '</div></div>';
   const bonus = (S.program.optional || []).filter(k => S.program.sessions[k] && S.program.sessions[k].exercises.length);
-  if (bonus.length && rotationDoneThisWeek()) {
+  if (bonus.length) {
+    const doneRot = rotationDoneThisWeek();
     bonus.forEach(k => {
       const bs = S.program.sessions[k];
-      h += '<div class="card bonus"><h2>🎁 Séance bonus (facultative) : ' + esc(bs.name) + '</h2>' +
-        '<p class="small" style="margin-top:-4px">Tes 4 séances de la semaine sont faites. Si tu as l’énergie, cette séance ajoute du volume sur les épaules et les bras. Sinon, repose-toi : c’est aussi du progrès.</p>' +
+      h += '<div class="card bonus"><h2>🎁 Séance facultative : ' + esc(bs.name) + '</h2>' +
+        (doneRot ? '<p class="small" style="margin-top:-4px">Tes 4 séances de la semaine sont faites. Si tu as l’énergie, cette séance ajoute du volume sur les épaules et les bras. Sinon, repose-toi : c’est aussi du progrès.</p>'
+          : '<p class="small" style="margin-top:-4px">Conseillée après tes 4 séances de la semaine. Elle ne décale pas la rotation.</p>') +
         '<p class="muted small">' + bs.exercises.map(e => esc(e.variants[0].name)).join(' · ') + '</p>' +
         '<button class="btn block" data-act="start-workout" data-key="' + k + '">Commencer ' + esc(bs.name) + '</button></div>';
     });

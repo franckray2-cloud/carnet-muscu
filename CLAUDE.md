@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 5, cache `carnet-muscu-v7`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
+Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 6, cache `carnet-muscu-v8`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -27,7 +27,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 5, ca
   - **Jambes** : déjà développées, entretien seulement (ne pas augmenter leur volume).
   - **Durée** : 1 h 15 - 1 h 30 par séance, échauffement compris. Préférer les exercices qui étirent le muscle sous charge.
   - **Séances** : 4 par semaine en rotation Push → Pull → Legs → Upper, plus une 5e facultative « Bras & Épaules » quand les 4 sont faites dans la semaine (du lundi au dimanche).
-- Compléments : créatine tous les jours, whey, et bientôt le gainer **Mutant Mass Extreme 2500**.
+- Compléments : créatine tous les jours, whey **Optimum Nutrition Gold Standard 100% Whey vanille** (30 g = 113 kcal, 24 g de protéines, 1,7 g de glucides, 1,3 g de lipides), et bientôt le gainer **Mutant Mass Extreme 2500**.
 
 ## 2. Où est le code, comment publier
 
@@ -35,7 +35,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 5, ca
 - Appli en ligne (GitHub Pages) : **https://franckray2-cloud.github.io/carnet-muscu/**. Chaque push sur `main` est en ligne en 1 à 2 minutes.
 - Pas de framework, pas d'étape de build : HTML, CSS et JavaScript « vanilla », chargés directement.
 - **À chaque mise à jour, il faut obligatoirement :**
-  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v7'` → v8, v9…), sinon l'iPhone garde l'ancienne version ;
+  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v8'` → v9, v10…), sinon l'iPhone garde l'ancienne version ;
   2. ajouter tout nouveau fichier JS à la liste `FILES` de `sw.js` et à `index.html` ;
   3. augmenter `APP_VERSION` en haut de `js/app.js` quand la version visible change (elle est affichée tout en bas de l'onglet Programme).
 - La mise à jour se fait toute seule : le service worker vérifie s'il y a une nouvelle version à chaque ouverture et toutes les 30 minutes, puis recharge l'appli. Il ne recharge pas pendant un minuteur de repos.
@@ -106,7 +106,8 @@ S = {
              gear: { asked, have { faitout, poele, boites, alu, marqueur, sacs } }, cooking: null | { wid, which, step, timers },
              (anciens champs gardés mais plus utilisés : budget, eco, days, crousDays) },
   programV: 3, ideas: [ textes pour Claude ], chat: [ messages du coach ],
-  gainer: { name, doseG 285, k 1070, p 30, c 230, f 5, milkMl 500 }
+  gainer: { name, doseG 285, k 1070, p 30, c 230, f 5, milkMl 500, have false },
+  whey: { name, doseG 30, k 113, p 24, c 1.7, f 1.3, milkMl 500 }
 }
 ```
 
@@ -125,7 +126,7 @@ S = {
   - liste des exercices avec muscles, séries × reps et repos ;
   - bouton **👥 Salle bondée** : pour chaque exercice qui n'est pas déjà aux haltères ou à la poulie, propose l'alternative aux haltères ou à la poulie qui étire le mieux. On décoche ce qu'on veut garder, puis « Commencer ». L'historique reste rangé par exercice réellement fait ;
   - bouton **🔀 Envie de changer** : version B de la séance (`program.b`), mêmes muscles, autres exercices. Si l'une des 2 dernières séances du même type était déjà en B, un message explique que la progression vient de la répétition (au maximum 1 fois sur 3). La séance est enregistrée avec `version: 'B'` ;
-  - carte **🎁 Séance bonus « Bras & Épaules »** : seulement quand Push, Pull, Legs et Upper sont faites dans la semaine du lundi au dimanche (`rotationDoneThisWeek`). Elle n'entre pas dans la rotation ;
+  - carte **🎁 Séance facultative « Bras & Épaules »** : toujours visible et lançable d'un clic. Si Push, Pull, Legs et Upper ne sont pas toutes faites dans la semaine du lundi au dimanche (`rotationDoneThisWeek`), elle affiche « Conseillée après tes 4 séances de la semaine ». Elle n'entre pas dans la rotation ;
   - bandeau de phase : jusqu'au 24 décembre, 2 reps en réserve partout ; ensuite, 1-2 reps en réserve en charge libre lourde, échec sur la dernière série aux machines et poulies.
 - **Pendant la séance, pour chaque exercice :**
   - photo, ⓘ (fiche coach), **↻ Changer**, muscles, la dernière fois ;
@@ -172,7 +173,7 @@ S = {
   - **🍽️ Repas CROUS** (léger / normal / copieux) : carte dédiée les jours de semaine à Lyon. Depuis la version 5, elle affiche aussi le conseil du jour tiré du plan des courses (quels accompagnements prendre, quoi emporter).
 - **Compléments** :
   - créatine à cocher, avec le nombre de jours d'affilée ;
-  - whey « +1 dose » (30 g = 117 kcal, 23 g de protéines) ;
+  - whey « + Prise » : ½, 1 ou 2 doses, dans l'eau ou le lait (le lait ajoute ses calories, calcul avec du lait demi-écrémé, 500 ml par défaut). Valeurs de ma whey modifiables dans Programme → Compléments (`S.whey`). `applyWhey()` (data.js) recopie ces valeurs dans `WHEY_DOSE`, la base de prix des courses et les idées de collation, au démarrage et à chaque `save()`. Les repas déjà enregistrés ne changent pas ;
   - gainer « + Prise » : ¼, ½, ¾ ou 1 dose, dans l'eau ou le lait, ou en grammes. Les calories sont ajoutées comme un repas.
 - **Suggestions** de collations selon ce qui reste et l'heure (12 idées sans IA), et « ✨ Idées par Gemini ».
 - **Rappel calories** : à partir de 17 h, bandeau si j'ai plus de 500 kcal de retard. Dans Programme, explication pour créer un rappel avec l'automatisation Raccourcis de l'iPhone : une PWA iOS ne peut pas envoyer de notifications toute seule.
@@ -195,6 +196,9 @@ Ma vie à Lyon : j'arrive le samedi ou le dimanche, je repars le vendredi soir o
   - féculents toujours cuits au moment ; avertissement riz cuit à l'avance (burritos) ;
   - session 2 : légumineuses, œufs, conserves, saucisses fumées (date limite longue). Viande crue utilisée mercredi → note « vérifie la date limite » ou « à congeler en rentrant ».
 - **🧊 Congélateur** : boîtes avec contenu, date, date limite ; jamais plus que le nombre de places. La session 1 « cuisine double » pour remplir les places libres (2 boîtes max). Repas d'arrivée = boîte marquée (inventaire) ou la plus ancienne ; s'il ne reste rien, la session 2 fait 1 portion de plus. Une boîte qui expirerait avant le séjour suivant est placée d'office dans le plan. « Mangé » retire une boîte. Elle reste dans l'historique (pour que le plan de la semaine reste stable) et l'inventaire de départ efface celles mangées depuis plus de 120 jours.
+- **🎒 Kit trajet** (version 6) : le jour d'arrivée et le jour du départ ont un kit pour atteindre l'objectif (shaker de whey en poudre sèche, eau ajoutée au moment de boire ; bananes ; tartines pain de mie + beurre de cacahuète ; ½ dose de gainer au lieu de la whey si « J'ai mon gainer » est coché dans Programme → Compléments).
+  - Arrivée : carte « 🎒 À acheter à Paris avant de partir » avec prix (`plan.parisLines`). Le reste des paquets (pain, beurre de cacahuète) part à Lyon et est déduit de la liste de Lyon.
+  - Départ (vendredi soir ou samedi) : le kit est acheté avec les courses de Lyon, puis complété par le vide-frigo.
 - **📅 Plan jour par jour** : chaque repas avec sa source (CROUS / frigo / tout juste cuisiné / congélateur / express / préparé la veille / vide-frigo), date limite des boîtes, féculent à cuire, conseil CROUS du jour (2 accompagnements : fromage + laitage si la journée manque de protéines, etc.) et ce qu'il faut emporter (shaker de whey si 2 doses par jour, skyr si besoin). Bouton « Pas de CROUS » pour un jour férié. Total kcal / protéines par jour.
 - **Ajustement automatique** des jours complets : fromage blanc le soir puis skyr au CROUS pour les protéines, tartines pour les calories. Les paquets arrondis au-dessus sont répartis sur la semaine (fromage blanc, lait, pain), le reste va au vide-frigo.
 - **👨‍🍳 Mode session cuisine** (`S.courses.cooking`, reprend après fermeture) : étapes une par une avec quantités totales, gros boutons, minuteurs multiples (bip ; la vibration ne marche pas sur iPhone), écran gardé allumé (wake lock), étiquettes à écrire sur chaque boîte (contenu + date + « FRIGO, à manger au plus tard le… » ou « CONGÉLATEUR »). « Terminé » range les boîtes au congélateur.
@@ -384,6 +388,7 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
    - congélateur (places réglables, repas d'arrivée), mode session cuisine avec minuteurs et étiquettes ;
    - 37 recettes, liste de courses optimisée par rayon, protéines par prix pour 100 g ;
    - inventaire de départ, matériel conseillé, conseil CROUS du jour (aussi dans Repas).
+7. Version 6 (13 décembre 2026), lot 4 étape 1 : séance « Bras & Épaules » toujours visible, ma whey Gold Standard (modifiable, ½ / 1 / 2 doses, eau ou lait), kit trajet pour le jour d'arrivée et le jour du départ.
 
 ## 9. Comment je veux qu'on travaille pour la suite
 
@@ -411,7 +416,6 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
 - **Manque ou à moitié fait** :
   - les prix sont des estimations (aucun prix Lidl confirmé en ligne) : à corriger avec la photo du premier ticket ;
   - le plan ne prévoit rien pour les semaines à Paris (seulement la carte de conseils) ;
-  - le jour d'arrivée (≈ 2 650 kcal) et le jour du départ (≈ 3 200 kcal) sont sous l'objectif : une partie des repas se prend à Paris ou dans le train ;
   - les jours complets dépassent un peu l'objectif (≈ 3 700 kcal, 200 g de protéines), parce que les paquets entamés sont répartis sur la semaine pour ne rien jeter ;
   - il n'y a pas de bouton pour dire « j'ai mangé autre chose que prévu » : le plan ne se recalcule pas d'après ce que je note dans Repas ;
   - pas encore de faitout : les étapes disent de cuisiner en 2 fois dans la poêle.

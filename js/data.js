@@ -182,6 +182,20 @@ const TYPE_LABELS = { weight: 'Charge', assisted: 'Assisté', bodyweight: 'Poids
 
 /* Mass gainer (valeurs de l'étiquette Mutant Mass Extreme 2500 : 1 dose = 4 mesures = 285 g, dans l'eau).
    À vérifier sur ton pot et à corriger dans Programme → Compléments. */
-const DEFAULT_GAINER = { name: 'Mutant Mass Extreme 2500', doseG: 285, k: 1070, p: 30, c: 230, f: 5, milkMl: 500 };
+const DEFAULT_GAINER = { name: 'Mutant Mass Extreme 2500', doseG: 285, k: 1070, p: 30, c: 230, f: 5, milkMl: 500, have: false };
 const MILK_100 = { k: 46, p: 3.3, c: 4.8, f: 1.6 }; // lait demi-écrémé
-const WHEY_DOSE = { g: 30, k: 117, p: 23.4, c: 2.1, f: 1.8 };
+/* Whey (étiquette Optimum Nutrition Gold Standard 100% Whey vanille, pour 30 g). Modifiable dans Programme → Compléments.
+   WHEY_DOSE est recalculé à partir de S.whey au démarrage (applyWhey). */
+const DEFAULT_WHEY = { name: 'Optimum Nutrition Gold Standard 100% Whey (vanille)', doseG: 30, k: 113, p: 24, c: 1.7, f: 1.3, milkMl: 500 };
+const WHEY_DOSE = { g: 30, k: 113, p: 24, c: 1.7, f: 1.3 };
+/* Recopie les valeurs de ma whey partout où l'appli en a besoin (dose, base de prix des courses, idées de collation). */
+function applyWhey(st) {
+  const w = (st && st.whey) || DEFAULT_WHEY, r = 100 / (w.doseG || 30);
+  Object.assign(WHEY_DOSE, { g: w.doseG, k: w.k, p: w.p, c: w.c, f: w.f });
+  const it = typeof PRICE_ITEMS !== 'undefined' && PRICE_ITEMS.find(i => i.id === 'whey');
+  if (it) { it.m = [w.k * r, w.p * r, w.c * r, w.f * r]; it.n = 'Whey (' + w.name + ')'; }
+  const sn = id => SNACKS.find(x => x.id === id);
+  const milk = 3; // 300 ml
+  if (sn('whey-eau')) Object.assign(sn('whey-eau'), { k: Math.round(w.k), p: Math.round(w.p), c: Math.round(w.c), f: Math.round(w.f) });
+  if (sn('whey-lait')) Object.assign(sn('whey-lait'), { k: Math.round(w.k + MILK_100.k * milk), p: Math.round(w.p + MILK_100.p * milk), c: Math.round(w.c + MILK_100.c * milk), f: Math.round(w.f + MILK_100.f * milk) });
+}

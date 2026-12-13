@@ -96,6 +96,25 @@ function gainerDose(frac, milk) {
   if (milk) { const r = g.milkMl / 100; out.k += MILK_100.k * r; out.p += MILK_100.p * r; out.c += MILK_100.c * r; out.f += MILK_100.f * r; }
   return out;
 }
+function wheyDose(frac, milk) {
+  const w = S.whey, out = { k: w.k * frac, p: w.p * frac, c: w.c * frac, f: w.f * frac };
+  if (milk) { const r = w.milkMl / 100; out.k += MILK_100.k * r; out.p += MILK_100.p * r; out.c += MILK_100.c * r; out.f += MILK_100.f * r; }
+  return out;
+}
+function openWheySheet() {
+  const w = S.whey;
+  const opt = (frac, label) => {
+    const a = wheyDose(frac, false), b = wheyDose(frac, true);
+    return '<div class="sugg"><div class="main"><b>' + label + '</b> <span class="muted small">(' + fmtNum(w.doseG * frac, 0) + ' g de poudre)</span>' +
+      '<div class="macros">eau : ' + fmtNum(a.k, 0) + ' kcal · P ' + fmtNum(a.p, 0) + ' · G ' + fmtNum(a.c, 0) + '</div>' +
+      '<div class="macros">lait ' + w.milkMl + ' ml : ' + fmtNum(b.k, 0) + ' kcal · P ' + fmtNum(b.p, 0) + ' · G ' + fmtNum(b.c, 0) + '</div></div>' +
+      '<div class="col"><button class="btn small" data-act="add-whey" data-frac="' + frac + '">Eau</button><button class="btn small ghost" data-act="add-whey" data-frac="' + frac + '" data-milk="1">Lait</button></div></div>';
+  };
+  openSheet('<h2>Whey</h2><p class="muted small" style="margin-top:-6px">' + esc(w.name) + ' · 1 dose = ' + fmtNum(w.doseG, 0) + ' g. Valeurs modifiables dans Programme → Compléments.</p>' +
+    opt(0.5, '½ dose') + opt(1, '1 dose') + opt(2, '2 doses') +
+    '<p class="muted small">Le lait ajoute ses calories (calcul avec du lait demi-écrémé). Après la séance, 1 dose suffit.</p>' +
+    '<div class="sheet-actions"><button class="btn ghost" data-act="close-sheet">Fermer</button></div>');
+}
 function suppCardHtml(k, isToday) {
   const s = supp(k), g = S.gainer;
   const takenG = S.meals.filter(m => m.date === k && m.source === 'gainer');
@@ -103,8 +122,8 @@ function suppCardHtml(k, isToday) {
   let h = '<div class="card"><h2>Compléments' + (isToday ? '' : ' (' + fmtShort(k) + ')') + '</h2>' +
     '<label class="check"><input type="checkbox" data-change="supp" data-name="creatine"' + (s.creatine ? ' checked' : '') + '><span class="lbl">Créatine 3-5 g<br><span class="muted small">tous les jours, même les jours de repos</span></span><span class="streak">🔥 ' + streak('creatine') + ' j</span></label>';
   h += '<div class="supp-row"><div class="grow"><b>Whey</b> <span class="streak">🔥 ' + streak('whey') + ' j</span><div class="muted small">' +
-    (takenW.length ? takenW.length + ' dose(s) ajoutée(s) aux repas' : '1 dose = 30 g ≈ ' + WHEY_DOSE.k + ' kcal, ' + fmtNum(WHEY_DOSE.p, 0) + ' g de protéines') + '</div></div>' +
-    '<button class="btn small" data-act="add-whey">+ 1 dose</button></div>';
+    esc(S.whey.name) + (takenW.length ? ' · ' + takenW.length + ' prise(s) aujourd’hui' : ' · 1 dose = ' + fmtNum(S.whey.doseG, 0) + ' g ≈ ' + fmtNum(S.whey.k, 0) + ' kcal, ' + fmtNum(S.whey.p, 0) + ' g de protéines') + '</div></div>' +
+    '<button class="btn small" data-act="whey-sheet">+ Prise</button></div>';
   h += '<div class="supp-row"><div class="grow"><b>Gainer</b> <span class="streak">🔥 ' + streak('gainer') + ' j</span><div class="muted small">' + esc(g.name) +
     (takenG.length ? ' · ' + takenG.length + ' prise(s) aujourd’hui' : ' · dose complète ' + g.doseG + ' g ≈ ' + fmtNum(g.k, 0) + ' kcal') + '</div></div>' +
     '<button class="btn small" data-act="gainer-sheet">+ Prise</button></div>';
@@ -134,10 +153,17 @@ function addSuppMeal(name, m, source) {
 function gainerSettingsHtml() {
   const g = S.gainer;
   const f = (id, label, val) => '<label class="field">' + label + '<input id="' + id + '" inputmode="decimal" value="' + esc(String(val).replace('.', ',')) + '"></label>';
-  return '<div class="card"><h2>Compléments</h2><p class="small" style="margin-top:0">Valeurs de ton gainer pour <b>1 dose complète</b> mélangée à l’eau. Vérifie l’étiquette de ton pot : selon la version, elles changent.</p>' +
+  const w = S.whey;
+  const wf = (id, label, val) => '<label class="field">' + label + '<input id="' + id + '" inputmode="decimal" value="' + esc(String(val).replace('.', ',')) + '"></label>';
+  return '<div class="card"><h2>Compléments</h2><h3 style="margin-top:0">Whey</h3><p class="small" style="margin-top:0">Valeurs de l’étiquette pour <b>1 dose</b> (poudre seule, sans le lait).</p>' +
+    '<label class="field">Nom<input id="wh-name" value="' + esc(w.name) + '"></label>' +
+    '<div class="grid2">' + wf('wh-dose', 'Dose (g de poudre)', w.doseG) + wf('wh-k', 'Calories (kcal)', w.k) + wf('wh-p', 'Protéines (g)', w.p) + wf('wh-c', 'Glucides (g)', w.c) + wf('wh-f', 'Lipides (g)', w.f) + wf('wh-milk', 'Lait si mélangé au lait (ml)', w.milkMl) + '</div>' +
+    '<button class="btn block" data-act="save-whey">Enregistrer la whey</button>' +
+    '<h3>Gainer</h3><p class="small" style="margin-top:0">Valeurs de ton gainer pour <b>1 dose complète</b> mélangée à l’eau. Vérifie l’étiquette de ton pot : selon la version, elles changent.</p>' +
     '<label class="field">Nom<input id="gn-name" value="' + esc(g.name) + '"></label>' +
     '<div class="grid2">' + f('gn-dose', 'Dose complète (g de poudre)', g.doseG) + f('gn-k', 'Calories (kcal)', g.k) + f('gn-p', 'Protéines (g)', g.p) + f('gn-c', 'Glucides (g)', g.c) + f('gn-f', 'Lipides (g)', g.f) + f('gn-milk', 'Lait si mélangé au lait (ml)', g.milkMl) + '</div>' +
-    '<button class="btn block" data-act="save-gainer">Enregistrer</button>' +
+    '<label class="check"><input type="checkbox" id="gn-have"' + (g.have ? ' checked' : '') + '><span class="lbl">J’ai mon gainer<br><span class="muted small">le kit trajet utilise alors ½ dose de gainer au lieu de la whey</span></span></label>' +
+    '<button class="btn block" data-act="save-gainer">Enregistrer le gainer</button>' +
     '<p class="muted small" style="margin-bottom:0">Valeurs de départ : Mutant Mass Extreme 2500, 285 g = 1 070 kcal, 30 g de protéines, 230 g de glucides (étiquette revendeur). Le « 2500 » du nom correspond à 2 doses mélangées au lait entier.</p></div>';
 }
 
@@ -177,7 +203,19 @@ const MEAL_ACT = {
     const keep = { name: $('#mf-name').value };
     openMealForm(Object.assign(m, keep)); recalcMealItems();
   },
-  'add-whey': () => addSuppMeal('Whey (1 dose 30 g)', WHEY_DOSE, 'whey'),
+  'whey-sheet': () => openWheySheet(),
+  'add-whey': el => {
+    const frac = +(el.dataset.frac || 1), milk = !!el.dataset.milk;
+    const lbl = { 0.5: '½ dose', 1: '1 dose', 2: '2 doses' }[frac] || fmtNum(frac) + ' dose';
+    addSuppMeal('Whey ' + lbl + ' (' + fmtNum(S.whey.doseG * frac, 0) + ' g)' + (milk ? ' + lait ' + S.whey.milkMl + ' ml' : ''), wheyDose(frac, milk), 'whey');
+  },
+  'save-whey': () => {
+    const n = id => parseNum($('#' + id).value);
+    const vals = { doseG: n('wh-dose'), k: n('wh-k'), p: n('wh-p'), c: n('wh-c'), f: n('wh-f'), milkMl: n('wh-milk') };
+    if (Object.values(vals).some(x => isNaN(x) || x < 0) || !vals.doseG) { toast('Vérifie les valeurs.'); return; }
+    Object.assign(S.whey, vals, { name: $('#wh-name').value.trim() || 'Whey' });
+    save(); render(); toast('Whey enregistrée');
+  },
   'gainer-sheet': () => openGainerSheet(),
   'add-gainer': el => {
     const frac = +el.dataset.frac, milk = !!el.dataset.milk;
@@ -193,7 +231,7 @@ const MEAL_ACT = {
     const n = id => parseNum($('#' + id).value);
     const vals = { doseG: n('gn-dose'), k: n('gn-k'), p: n('gn-p'), c: n('gn-c'), f: n('gn-f'), milkMl: n('gn-milk') };
     if (Object.values(vals).some(x => isNaN(x) || x < 0) || !vals.doseG) { toast('Vérifie les valeurs.'); return; }
-    Object.assign(S.gainer, vals, { name: $('#gn-name').value.trim() || 'Gainer' });
+    Object.assign(S.gainer, vals, { name: $('#gn-name').value.trim() || 'Gainer', have: !!($('#gn-have') && $('#gn-have').checked) });
     save(); render(); toast('Gainer enregistré');
   },
   'goto-repas': () => { if (ui.tab !== 'repas') setTab('repas'); }

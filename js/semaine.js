@@ -149,9 +149,9 @@ const WeekPlan = {
     const meals = [];
     const add = (date, meal, kind, extra) => { const m = Object.assign({ date, meal, kind, items: {}, buy: {}, src: '', label: '', notes: [] }, extra || {}); meals.push(m); return m; };
     days.forEach(d => {
-      if (d === from) { add(d, 'midi', 'plat', { arrival: true }); add(d, 'collation', 'collation'); add(d, 'diner', 'plat'); add(d, 'soir', 'soir'); return; }
+      if (d === from) { add(d, 'trajet', 'kit'); add(d, 'midi', 'plat', { arrival: true }); add(d, 'collation', 'collation'); add(d, 'diner', 'plat'); add(d, 'soir', 'soir'); return; }
       add(d, 'pdj', 'pdj');
-      if (d === to && st.leave === 'sam') { add(d, 'midi', 'vide'); return; }
+      if (d === to && st.leave === 'sam') { add(d, 'midi', 'vide'); add(d, 'train', 'train'); return; }
       add(d, 'midi', school(d) ? 'crous' : 'plat');
       if (d === to) { add(d, 'train', 'train'); return; }
       add(d, 'collation', 'collation'); add(d, 'diner', 'plat'); add(d, 'soir', 'soir');
@@ -216,7 +216,8 @@ const WeekPlan = {
       if (m.kind === 'pdj') { Object.assign(m, { src: 'veille', label: 'Overnight oats (préparés la veille)', recipe: 'oats' }); m.items = Object.assign({}, oats); m.buy = Object.assign({}, oats); }
       else if (m.kind === 'collation') { Object.assign(m, { src: 'maison', label: 'Tartines au beurre de cacahuète', recipe: 'tartines_pb' }); m.items = Recipes.items(recipeByKey('tartines_pb'), 'all'); m.buy = Object.assign({}, m.items); }
       else if (m.kind === 'soir') { Object.assign(m, { src: 'maison', label: 'Fromage blanc et miel', recipe: 'fb_miel' }); m.items = Recipes.items(recipeByKey('fb_miel'), 'all'); m.buy = Object.assign({}, m.items); }
-      else if (m.kind === 'train') { Object.assign(m, { src: 'vide', label: 'Vide-frigo pour la route', recipe: 'tartines_pb' }); m.items = Recipes.items(recipeByKey('tartines_pb'), 'all'); m.buy = Object.assign({}, m.items); }
+      else if (m.kind === 'train') { Object.assign(m, { src: 'trajet', label: 'Kit trajet du retour (+ vide-frigo)', recipe: 'tartines_pb' }); m.items = {}; m.buy = {}; }
+      else if (m.kind === 'kit') { Object.assign(m, { src: 'paris', label: 'Kit trajet (à acheter et emporter de Paris)' }); m.items = {}; m.buy = {}; }
       else if (m.kind === 'vide') { const r = recipeByKey('videfrigo'); Object.assign(m, { src: 'vide', label: r.n, recipe: r.key }); m.items = Recipes.items(r, 'all'); m.buy = Object.assign({}, m.items); }
       else if (m.kind === 'crous') {
         Object.assign(m, { src: 'crous', label: 'CROUS' });
@@ -256,6 +257,22 @@ const WeekPlan = {
       }
     });
 
+    // 7 bis. Kit trajet : jour d'arrivée (acheté à Paris) et jour du départ (acheté à Lyon), pour atteindre l'objectif.
+    //    Shaker : poudre sèche, eau ajoutée au moment de boire (rien de périssable hors du frigo).
+    const kitFill = (m, d) => {
+      const isParis = m.kind === 'kit';
+      if (S.gainer.have) { const g = S.gainer, h = 0.5; m.base = { k: g.k * h, p: g.p * h, c: g.c * h, f: g.f * h }; m.shaker = '½ dose de gainer (' + Math.round(g.doseG / 2) + ' g)'; }
+      else if (W >= 1 || isParis) { m.items.whey = S.whey.doseG; m.shaker = '1 dose de whey (' + Math.round(S.whey.doseG) + ' g)'; }
+      const steps = [['banane', 120, 120], ['pain', 70, 70], ['pb', 20, 20], ['banane', 120, 240], ['pain', 70, 140], ['pb', 20, 40], ['pain', 70, 210], ['pb', 20, 60]];
+      for (const [id, g, max] of steps) {
+        if (dayTot(d).k >= T.kcal - 120) break;
+        if ((m.items[id] || 0) + g <= max) m.items[id] = (m.items[id] || 0) + g;
+      }
+      if (!isParis) m.buy = Object.assign({}, m.items);
+      else m.parisBuy = Object.fromEntries(Object.entries(m.items).filter(([id]) => !itemById(id).owned));
+    };
+    meals.filter(m => m.kind === 'kit' || m.kind === 'train').forEach(m => kitFill(m, m.date));
+
     // 8. Liste de courses
     const need = {}, uses = {};
     const use = (items, date, s2flag) => Object.entries(items).forEach(([id, g]) => {
@@ -276,6 +293,16 @@ const WeekPlan = {
       Object.entries(Recipes.items(s2.r, ['cook'])).forEach(([id, g]) => { need[id] += g * (s2.total - 1); });
       if (s2.r.form === 'burritos' && s2.frozenPortions) use(Object.fromEntries(BURRITO.add.map(([id, g]) => [id, g * s2.frozenPortions])), s2.date, true);
     }
+    // Kit acheté à Paris : ce qui reste du paquet part avec toi à Lyon (déduit de la liste de Lyon)
+    const parisNeed = {};
+    meals.filter(m => m.parisBuy).forEach(m => addItems(parisNeed, m.parisBuy));
+    const carry = {};
+    const parisLines = Object.entries(parisNeed).map(([id, g]) => {
+      const it = itemById(id), packs = Math.max(1, Math.ceil(g / it.pack - 0.08)), price = Prices.get(S, id);
+      const rest = Math.max(0, packs * it.pack - g);
+      if (rest > 0) { carry[id] = rest; if (need[id] != null) need[id] = Math.max(0, need[id] - rest); }
+      return { id, it, g, packs, price, cost: packs * price, rest };
+    });
     // Plan B du placard (si tu sautes une session) : pâtes + thon toujours à Lyon
     const planB = {};
     ['pates', 'thon'].forEach(id => { if (!need[id]) { planB[id] = true; need[id] = 0; uses[id] = uses[id] || { last: from, s2: false }; } });
@@ -301,12 +328,14 @@ const WeekPlan = {
       if (it.owned) { l.packs = 0; l.cost = 0; l.consumed = 0; lines.push(l); return; }
       if (!it.pack || !it.m) { l.packs = l.have ? 0 : 1; l.presence = true; }
       else if (it.kind === 'frais') { l.packs = g > 0 ? Math.max(1, Math.ceil(g / it.pack - 0.08)) : 0; }
+      else if (carry[id] && g <= it.pack * 0.15) { l.packs = 0; l.have = true; l.notes.push('Le pot apporté de Paris suffit (à ' + fmtQty(id, g) + ' près : force un peu moins sur les tartines)'); }
       else { l.packs = l.have ? 0 : Math.ceil(Math.max(g, 1) / it.pack); }
       l.cost = l.packs * l.price;
       l.consumed = it.kind === 'frais' ? l.cost : (it.pack ? g / it.pack * l.price : 0);
       l.leftover = it.kind === 'frais' && it.pack ? Math.max(0, l.packs * it.pack - g) : 0;
       if (id === 'epices') l.spices = Array.from(spices);
       if (l.planB) l.notes.push('Plan B du placard (si tu sautes une session)');
+      if (carry[id]) l.notes.push('🎒 ' + fmtQty(id, carry[id]) + ' apporté de Paris (reste du kit trajet), déjà déduit');
       const span = daysBetween(from, u.last);
       if (it.cat === 'viande' && u.s2) l.notes.push(it.longDlc ? '📅 Vérifie que la date limite est après mercredi' : '🧊 À congeler en rentrant (prend 1 place) si la date limite est avant mercredi');
       if (it.frozen && span > 0) l.notes.push('🧊 Garde-le au congélateur jusqu’au ' + dayShort(u.last) + ' (prend 1 place)');
@@ -370,7 +399,7 @@ const WeekPlan = {
     const nCrous = meals.filter(m => m.kind === 'crous').length;
     const count = k => meals.filter(m => m.kind === k).length;
     return {
-      w, st, from, to, days, meals, byDay, avg, s1, s2, s2Date, lines, leftovers,
+      w, st, from, to, days, meals, byDay, avg, s1, s2, s2Date, lines, leftovers, parisLines, parisTotal: parisLines.reduce((a, l) => a + l.cost, 0),
       startBoxes, endBoxes, checkout, consumed, perDay: consumed / days.length, nCrous,
       counts: { pdj: count('pdj'), crous: nCrous, diner: meals.filter(m => m.meal === 'diner').length, weekend: meals.filter(m => m.kind === 'plat' && m.meal === 'midi').length, collation: count('collation') + count('soir') + count('train') },
       riceAhead: [s1, s2].some(s => s.r && s.r.form === 'burritos' && s.frozenPortions)

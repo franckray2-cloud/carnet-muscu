@@ -35,7 +35,7 @@ function coachContext() {
     'Repos : 2 min 30 à 3 min (150-180 s) sur les gros exercices, 1 min 30 (90 s) sur l’isolation. Effort : 1-2 reps en réserve à la barre et aux haltères lourds, échec autorisé sur la dernière série aux machines et poulies ; 2 reps en réserve partout pendant les 3 premières semaines. ' +
     'Priorité : milieu d’épaule, 12 à 16 séries par semaine. Pas plus de 10-11 séries par muscle dans une séance. Jambes en entretien (ne pas augmenter). Séance de 1 h 15 - 1 h 30. Préférer les exercices qui étirent le muscle sous charge. ' +
     '4 séances par semaine en rotation Push → Pull → Legs → Upper, plus une séance bonus facultative « Bras & Épaules » [bras] quand les 4 sont faites dans la semaine. Chaque séance a une version B (« Envie de changer ») à utiliser au maximum une fois sur trois.\n' +
-    'COMPLÉMENTS : créatine tous les jours, whey, gainer ' + S.gainer.name + ' (dose complète ' + S.gainer.doseG + ' g = ' + S.gainer.k + ' kcal).\n' +
+    'COMPLÉMENTS : créatine tous les jours, whey ' + S.whey.name + ' (' + S.whey.doseG + ' g = ' + S.whey.k + ' kcal, ' + S.whey.p + ' g de protéines), gainer ' + S.gainer.name + ' (dose complète ' + S.gainer.doseG + ' g = ' + S.gainer.k + ' kcal).\n' +
     'OBJECTIFS JOUR : ' + t.kcal + ' kcal, ' + t.prot + ' g protéines, ' + t.carb + ' g glucides, ' + t.fat + ' g lipides. Aujourd’hui déjà : ' + Math.round(today.k) + ' kcal, ' + Math.round(today.p) + ' g de protéines. Heure : ' + nowHM() + '.\n' +
     '7 DERNIERS JOURS : ' + (days.join(' | ') || 'aucun repas noté') + '\n' +
     'POIDS : ' + (st ? 'moyenne 7 j ' + fmtNum(st.avg, 1) + ' kg, plan ' + fmtNum(st.plan, 1) + ' kg (' + st.label + ')' : 'pas de pesée') + '. ' + adj.text + '\n' +
