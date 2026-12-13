@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 7, cache `carnet-muscu-v9`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
+Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 8, cache `carnet-muscu-v11`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -35,7 +35,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 7, ca
 - Appli en ligne (GitHub Pages) : **https://franckray2-cloud.github.io/carnet-muscu/**. Chaque push sur `main` est en ligne en 1 à 2 minutes.
 - Pas de framework, pas d'étape de build : HTML, CSS et JavaScript « vanilla », chargés directement.
 - **À chaque mise à jour, il faut obligatoirement :**
-  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v9'` → v10, v11…), sinon l'iPhone garde l'ancienne version ;
+  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v11'` → v12, v13…), sinon l'iPhone garde l'ancienne version ;
   2. ajouter tout nouveau fichier JS à la liste `FILES` de `sw.js` et à `index.html` ;
   3. augmenter `APP_VERSION` en haut de `js/app.js` quand la version visible change (elle est affichée tout en bas de l'onglet Programme).
 - La mise à jour se fait toute seule : le service worker vérifie s'il y a une nouvelle version à chaque ouverture et toutes les 30 minutes, puis recharge l'appli. Il ne recharge pas pendant un minuteur de repos.
@@ -53,6 +53,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 7, ca
 | `manifest.webmanifest` + `icons/` | Installation sur l'écran d'accueil |
 | `js/exercises.js` | Bibliothèque d'exercices, schéma des muscles (SVG), type de matériel (`ExLib.eq`), étirement (`ExLib.stretch`), `heavyFree` |
 | `js/guides.js` | Fiches coach de **tous** les exercices (`EX_GUIDES`) : matériel, étirement (0-2), réglages, placement, mouvement, erreurs. Fixe aussi les paliers réels (machines guidées : 5 kg). Doit être chargé juste après `exercises.js` |
+| `js/fiches.js` | Fiches approfondies (version 8) : `F(nom, { mu, r, pl, arms, mv, sense, wrong, er })` complète `EX_GUIDES`. `mu` = muscles expliqués simplement, `arms` = coudes et bras (angles, ce qui bouge), `sense` = « Tu dois sentir… », `wrong` = [[où ça tire, cause probable, correction]]. Réglages des machines donnés par rapport au corps, jamais en numéro de cran. Chargé juste après `guides.js` |
 | `js/data.js` | Programme par défaut v3 (`buildDefaultProgram`, `PROGRAM_V = 3`, 4 séances + « Bras & Épaules » + versions B), aliments, collations, cibles, gainer, whey, modèles Gemini |
 | `js/courses-data.js` | Planning Lyon/Paris, CROUS, magasins, base de prix (avec durée de conservation `life`, `frozen`, `cat: 'viande'`, `longDlc`), produits de remplacement |
 | `js/recettes.js` | 37 recettes structurées (`RECIPES`) : plats de session 1 et 2, express, petit-déj, collations ; `CUISINES`, `SIDES` (féculents cuits au moment), `BURRITO`, `RICE_WARNING` |
@@ -141,6 +142,7 @@ S = {
   - une grosse chute de reps à la même charge ;
   - un RIR « 3+ » alors que les reps sont sous le minimum.
 - **Fiche exercice (ⓘ)** :
+  - depuis la version 8 : 💪 Ce qui travaille, ⚙️ Réglages, 🧍 Placement, 🦾 Coudes et bras, ▶️ Le mouvement, ✅ Tu dois sentir, 🩹 Si ça tire ailleurs (cause probable → correction), ⚠️ Erreurs fréquentes ;
   - badge du matériel (Machine guidée / Poulie / Haltères / Barre / Poids du corps) et « 🧲 étire bien le muscle » ;
   - schéma des muscles ;
   - ⚙️ Réglages, 🧍 Placement, ▶️ Le mouvement, ⚠️ Erreurs fréquentes ;
@@ -396,6 +398,7 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
    - inventaire de départ, matériel conseillé, conseil CROUS du jour (aussi dans Repas).
 7. Version 6 (13 décembre 2026), lot 4 étape 1 : séance « Bras & Épaules » toujours visible, ma whey Gold Standard (modifiable, ½ / 1 / 2 doses, eau ou lait), kit trajet pour le jour d'arrivée et le jour du départ.
 8. Version 7 (13 décembre 2026), lot 4 étape 2 : mode « Semaine chargée » dans Courses (pas de session cuisine, repas de 10 min, surcoût affiché), 8 recettes « 10 min ».
+9. Version 8 (13 décembre 2026), lot 4 étape 3 (1re partie) : fiches approfondies pour les 51 exercices du programme (A, B, Bras & Épaules).
 
 ## 9. Comment je veux qu'on travaille pour la suite
 

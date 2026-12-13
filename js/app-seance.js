@@ -19,7 +19,7 @@ function exInfoHtml(name, def) {
       (G.arms ? '<h3>🦾 Coudes et bras</h3><p class="small">' + esc(G.arms) + '</p>' : '') +
       '<h3>▶️ Le mouvement</h3><ol class="tips">' + G.mv.map(t => '<li>' + esc(t) + '</li>').join('') + '</ol>' +
       (G.sense ? '<div class="sense small">✅ ' + esc(G.sense) + '</div>' : '') +
-      (G.wrong && G.wrong.length ? '<h3>🩹 Si ça tire ailleurs</h3><ul class="errs">' + G.wrong.map(x => '<li><span class="bad-t">Ça tire dans : ' + esc(x[0]) + '</span><br>c’est que ' + esc(x[1]) + '<br><span class="ok-t">→ corrige : ' + esc(x[2]) + '</span></li>').join('') + '</ul>' : '') +
+      (G.wrong && G.wrong.length ? '<h3>🩹 Si ça tire ailleurs</h3><ul class="errs">' + G.wrong.map(x => '<li><span class="bad-t">Ça tire dans : ' + esc(x[0]) + '</span><br>Cause probable : ' + esc(x[1]) + '<br><span class="ok-t">→ corrige : ' + esc(x[2]) + '</span></li>').join('') + '</ul>' : '') +
       (G.er && G.er.length ? '<h3>⚠️ Erreurs fréquentes</h3><ul class="errs">' + G.er.map(x => '<li><span class="bad-t">✗ ' + esc(x[0]) + '</span><br><span class="ok-t">✓ ' + esc(x[1]) + '</span></li>').join('') + '</ul>' : '') + '</div>';
   } else if (info.tips.length) h += '<h3>Bien l’exécuter</h3><ul class="tips">' + info.tips.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul>';
   if (info.imgs.length) {
