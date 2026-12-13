@@ -1,6 +1,6 @@
 /* Service worker : l'appli marche hors ligne.
    Stratégie : on sert d'abord la version en cache (rapide à la salle), puis on la met à jour en arrière-plan. */
-const CACHE = 'carnet-muscu-v13';
+const CACHE = 'carnet-muscu-v14';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './js/exercises.js', './js/guides.js', './js/fiches.js', './js/videos.js', './js/data.js', './js/courses-data.js', './js/recettes.js', './js/store.js', './js/coach.js', './js/gemini.js', './js/courses.js', './js/semaine.js', './js/app-courses.js', './js/app-seance.js', './js/app-meals.js', './js/app-coach.js', './js/app.js',

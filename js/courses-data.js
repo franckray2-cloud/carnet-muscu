@@ -31,8 +31,8 @@ const DEFAULT_CROUS = {
 };
 const CROUS_TIP = 'Prends le plat avec viande ou poisson, une grosse portion de féculents, du pain, un laitage et un dessert.';
 
-const STORES = { lidl: 'Lidl', aldi: 'Aldi', superu: 'Super U', franprix: 'Franprix' };
-const DEFAULT_COEFS = { lidl: 1, aldi: 1, superu: 1.15, franprix: 1.35 };
+const STORES = { lidl: 'Lidl', aldi: 'Aldi', carrefour: 'Carrefour', superu: 'Super U', franprix: 'Franprix' };
+const DEFAULT_COEFS = { lidl: 1, aldi: 1, carrefour: 1.12, superu: 1.15, franprix: 1.35 }; // Carrefour : estimation (hyper ou Market), à corriger avec tes tickets
 
 const AISLES = ['Fruits et légumes', 'Boulangerie', 'Crèmerie et œufs', 'Boucherie', 'Traiteur', 'Surgelés', 'Petit-déjeuner', 'Épicerie salée', 'Conserves', 'Huiles et épices', 'Nutrition sportive'];
 

@@ -1,7 +1,7 @@
 /* Carnet muscu — interface. */
 'use strict';
 
-const APP_VERSION = '10';
+const APP_VERSION = '11';
 let S = Store.load();
 applyWhey(S);
 const ui = {

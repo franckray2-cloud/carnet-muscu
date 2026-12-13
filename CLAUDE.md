@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 10, cache `carnet-muscu-v13`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
+Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 11, cache `carnet-muscu-v14`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -35,7 +35,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 10, c
 - Appli en ligne (GitHub Pages) : **https://franckray2-cloud.github.io/carnet-muscu/**. Chaque push sur `main` est en ligne en 1 à 2 minutes.
 - Pas de framework, pas d'étape de build : HTML, CSS et JavaScript « vanilla », chargés directement.
 - **À chaque mise à jour, il faut obligatoirement :**
-  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v13'` → v14, v15…). Si tu ajoutes une photo dans `img/exercices/`, ajoute-la aussi à la liste `IMGS` de `sw.js`, sinon l'iPhone garde l'ancienne version ;
+  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v14'` → v15, v16…). Si tu ajoutes une photo dans `img/exercices/`, ajoute-la aussi à la liste `IMGS` de `sw.js`, sinon l'iPhone garde l'ancienne version ;
   2. ajouter tout nouveau fichier JS à la liste `FILES` de `sw.js` et à `index.html` ;
   3. augmenter `APP_VERSION` en haut de `js/app.js` quand la version visible change (elle est affichée tout en bas de l'onglet Programme).
 - La mise à jour se fait toute seule : le service worker vérifie s'il y a une nouvelle version à chaque ouverture et toutes les 30 minutes, puis recharge l'appli. Il ne recharge pas pendant un minuteur de repos.
@@ -217,7 +217,7 @@ Ma vie à Lyon : j'arrive le samedi ou le dimanche, je repars le vendredi soir o
 - **📦 Inventaire de départ** : placard, congélateur (mangé / repas d'arrivée), frais restant avec alerte. Bannière la veille et le jour du départ.
 - **🍳 Recettes** : 44 recettes (37 + 7 « 10 min » de la semaine chargée, version 7) : 13 plats de session qui se congèlent (9 pour la session 1, 4 pour la session 2), 13 express, 4 petit-déj (les œufs brouillés au micro-ondes sont aussi un express), 7 collations, 1 vide-frigo. 4 cuisines : africaine/antillaise, tex-mex, asiatique/indienne, italienne/française ; filtres, cuisine, macros et coût par portion calculés depuis les ingrédients.
 - **🥇 Protéines par prix** : prix pour 100 g de protéines (lentilles, fromage blanc, cuisses de poulet, œufs, thon…).
-- Magasins : Lidl, Aldi, Super U, Franprix (coefficient de prix pour chacun).
+- Magasins : Lidl, Aldi, Carrefour (ajouté en version 11, coefficient 1,12 estimé), Super U, Franprix (coefficient de prix pour chacun ; les anciennes sauvegardes reçoivent le coefficient Carrefour par défaut via `migrate()`).
 - Gardés : photo du ticket (Gemini), prix et coefficients des magasins, Mes produits (remplacements, « Je n'aime pas »), prix par code-barres.
 - **Base de prix** (54 produits : 28 frais, 26 du placard) : 18 produits de base, 17 de remplacement, 19 ajoutés pour les recettes (cuisses de poulet, bœuf haché 15 %, saucisses fumées, oignons, carottes, poivrons, citrons, ail, emmental, beurre, lentilles corail, tomates concassées, concentré, lait de coco, petits pois, moutarde, bouillon, sauce soja, miel). Estimations Lidl, à corriger avec les tickets.
 - **Repas** (seul changement hors Courses) : la carte CROUS affiche le conseil du jour tiré du plan.
@@ -405,6 +405,7 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
 9. Version 8 (13 décembre 2026), lot 4 étape 3 (1re partie) : fiches approfondies pour les 51 exercices du programme (A, B, Bras & Épaules).
 10. Version 9 (13 décembre 2026), lot 4 étape 3 terminée : fiches approfondies pour les 64 autres exercices (les 115 ont toutes les sections).
 11. Version 10 (13 décembre 2026), lot 4 étape 4 : les 114 photos vérifiées à l'œil (2 remplacées, 2 retirées), copiées dans l'appli et mises en cache ; une vidéo vérifiée par exercice, jouée dans la fiche ; page Crédits.
+12. Version 11 (13 décembre 2026) : Carrefour ajouté aux magasins des courses.
 
 ## 9. Comment je veux qu'on travaille pour la suite
 

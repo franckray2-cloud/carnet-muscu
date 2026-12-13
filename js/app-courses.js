@@ -597,7 +597,7 @@ function coursesSettingsHtml() {
   const C = S.courses;
   const n = (id, v) => '<input id="' + id + '" inputmode="decimal" value="' + fmtNum(v, 2) + '">';
   let h = '<div class="card"><h2>Courses</h2><h3 style="margin-top:0">Coefficients de prix (par rapport à Lidl)</h3><div class="grid3">' +
-    ['aldi', 'superu', 'franprix'].map(k => '<label class="field">' + STORES[k] + n('coef-' + k, C.coefs[k]) + '</label>').join('') + '</div>' +
+    ['aldi', 'carrefour', 'superu', 'franprix'].map(k => '<label class="field">' + STORES[k] + n('coef-' + k, C.coefs[k]) + '</label>').join('') + '</div>' +
     '<label class="field">Doses de whey par jour (déjà chez toi)<input id="whey-doses" inputmode="numeric" value="' + C.wheyDoses + '"></label>' +
     '<h3>Repas CROUS (kcal · protéines · glucides · lipides)</h3>';
   ['leger', 'normal', 'copieux'].forEach(k => {
@@ -680,7 +680,7 @@ const COURSES_ACT = {
   },
   'courses-settings-save': () => {
     const C = S.courses, num = id => parseNum($('#' + id).value);
-    ['aldi', 'superu', 'franprix'].forEach(k => { const v = num('coef-' + k); if (v > 0 && v < 3) C.coefs[k] = v; });
+    ['aldi', 'carrefour', 'superu', 'franprix'].forEach(k => { const v = num('coef-' + k); if (v > 0 && v < 3) C.coefs[k] = v; });
     const wd = Math.round(num('whey-doses')); if (wd >= 0 && wd <= 4) C.wheyDoses = wd;
     ['leger', 'normal', 'copieux'].forEach(k => ['k', 'p', 'c', 'f'].forEach(f => { const v = num('cr-' + k + '-' + f); if (v >= 0) C.crous[k][f] = v; }));
     save(); render(); toast('Réglages des courses enregistrés');
