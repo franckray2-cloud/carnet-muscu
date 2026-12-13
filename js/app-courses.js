@@ -67,7 +67,7 @@ function addCrous(v) {
 const SRC = {
   crous: ['🍽️', 'CROUS'], frigo: ['🥡', 'Frigo'], session: ['🔥', 'Tout juste cuisiné'], congel: ['🧊', 'Congélateur'],
   express: ['⚡', 'Express'], veille: ['🌙', 'Préparé la veille'], maison: ['🏠', 'Maison'], vide: ['🧹', 'Vide-frigo'],
-  trajet: ['🎒', 'Kit trajet'], paris: ['🎒', 'De Paris']
+  trajet: ['🎒', 'Kit trajet'], paris: ['🎒', 'De Paris'], rapide: ['⏱️', '10 min']
 };
 const MEAL_NAMES = { pdj: 'Petit-déj', midi: 'Midi', collation: 'Collation', diner: 'Dîner', soir: 'Le soir', train: 'Trajet du retour', trajet: 'Trajet' };
 
@@ -145,6 +145,14 @@ function weekCardHtml(plan) {
     '<p class="small" style="margin:0 0 8px"><b>' + dayLong(plan.from) + ' → ' + dayLong(plan.to) + '</b> · ' + plan.days.length + ' jours à couvrir :</p>' +
     '<div class="chips">' + [[c.pdj, 'petit-déj'], [c.crous, 'midi' + (c.crous > 1 ? 's' : '') + ' CROUS'], [c.diner, 'dîner' + (c.diner > 1 ? 's' : '')], [c.weekend, 'repas maison le midi'], [c.collation, 'collations']]
       .filter(x => x[0]).map(x => '<span class="chip">' + x[0] + ' ' + x[1] + '</span>').join('') + '</div>';
+  h += '<label class="check"><input type="checkbox" data-change="stay-busy"' + (st.busy ? ' checked' : '') + '><span class="lbl">⏱️ Semaine chargée (partiels, pas le temps)<br><span class="muted small">aucune session cuisine, chaque repas en 10 min maximum</span></span></label>';
+  if (plan.busy) {
+    h += '<div class="banner info">⏱️ <b>Semaine chargée</b> : pas de session cuisine. Dîners et repas du week-end en 10 min maximum (micro-ondes, conserves, plats tout prêts, sandwichs). Overnight oats préparés la veille, shake le soir. ' +
+      (plan.startBoxes.length ? 'Les boîtes du congélateur passent en premier. ' : '') +
+      (plan.extra ? 'Surcoût par rapport à une semaine normale : <b>' + (plan.extra.consumed >= 0 ? '+' : '') + eur(plan.extra.consumed) + '</b> sur ce que tu manges (' + (plan.extra.checkout >= 0 ? '+' : '') + eur(plan.extra.checkout) + ' à la caisse).' : '') + '</div>';
+    h += '<div class="grid2" style="margin-top:8px"><button class="btn" data-act="plan-open">📅 Plan jour par jour</button><button class="btn ghost" data-act="recipes" data-t="rapide">⏱️ Repas 10 min</button></div></div>';
+    return h;
+  }
   h += sessionRowHtml(plan, 's1') + sessionRowHtml(plan, 's2');
   h += '<label class="check"><input type="checkbox" data-change="stay-skipwed"' + (st.skipWed ? ' checked' : '') + '><span class="lbl">Je saute la session du mercredi<br><span class="muted small">le plan bascule sur le congélateur, puis sur des repas express du placard</span></span></label>';
   h += '<div class="grid2" style="margin-top:8px"><button class="btn" data-act="plan-open">📅 Plan jour par jour</button><button class="btn ghost" data-act="cook-pick">👨‍🍳 Session cuisine</button></div></div>';
@@ -226,7 +234,7 @@ function shoppingCardHtml(plan) {
   if (whey && whey.need) h += '<p class="small muted">Whey : ' + Math.round(whey.need / 30) + ' doses cette semaine (déjà chez toi).</p>';
   const got = toBuy.filter(l => C.bought[l.id]).reduce((a, l) => a + l.cost, 0);
   h += '<div class="total-box"><div class="row"><div><div class="muted small">À la caisse · ' + STORES[C.store] + '</div><div class="big-num">' + eur(plan.checkout) + '</div></div>' +
-    '<div class="right small">Mangé cette semaine : <b>' + eur(plan.consumed) + '</b><br>soit <b>' + eur(plan.perDay) + ' par jour</b>' + (plan.nCrous ? '<br>+ CROUS : ' + plan.nCrous + ' × 1 €' : '') + '<br><span class="muted">dans le panier : ' + eur(got) + '</span></div></div>' +
+    '<div class="right small">Mangé cette semaine : <b>' + eur(plan.consumed) + '</b><br>soit <b>' + eur(plan.perDay) + ' par jour</b>' + (plan.nCrous ? '<br>+ CROUS : ' + plan.nCrous + ' × 1 €' : '') + (plan.extra ? '<br>semaine chargée : <b>' + (plan.extra.consumed >= 0 ? '+' : '') + eur(plan.extra.consumed) + '</b>' : '') + '<br><span class="muted">dans le panier : ' + eur(got) + '</span></div></div>' +
     '<p class="muted small" style="margin:6px 0 0">La différence entre la caisse et ce que tu manges, ce sont les produits secs qui restent au placard. Prix estimés' + (C.store === 'lidl' || C.store === 'aldi' ? ' (base Lidl)' : ' (base Lidl × ' + fmtNum(Prices.coef(S, C.store), 2) + ')') + ', à corriger avec tes tickets.</p></div>';
   const stockItems = PRICE_ITEMS.filter(it => it.kind === 'stock' && !it.owned).filter(it => !it.alt || plan.lines.some(l => l.id === it.id));
   h += '<details class="stock-box"' + (C.lyonOpen.stock ? ' open' : '') + '><summary><b>Mon placard à Lyon</b> <span class="muted small">(coche ce que tu as déjà)</span></summary>' +
@@ -274,7 +282,7 @@ function renderPlanView() {
   h += '<div class="card"><h3 style="margin-top:0">🧊 Congélateur</h3><p class="small" style="margin:0">En arrivant : ' + (plan.startBoxes.length ? plan.startBoxes.map(b => esc(Freezer.label(b))).join(', ') : 'vide') + '.<br>En repartant : ' + (plan.endBoxes.length ? plan.endBoxes.map(b => esc(b.name)).join(', ') : 'vide') + '.</p></div>';
   if (plan.riceAhead) h += '<div class="banner warn">🍚 ' + esc(RICE_WARNING) + '</div>';
   plan.byDay.forEach(d => {
-    const tag = d.date === plan.from ? ' · arrivée, courses et session 1' : d.date === plan.to ? ' · départ' : d.date === plan.s2Date ? (plan.st.skipWed ? ' · session 2 sautée' : ' · session 2') : '';
+    const tag = d.date === plan.from ? (plan.busy ? ' · arrivée et courses' : ' · arrivée, courses et session 1') : d.date === plan.to ? ' · départ' : d.date === plan.s2Date ? (plan.st.skipWed ? ' · session 2 sautée' : ' · session 2') : '';
     h += '<div class="card day"><h2>' + dayLong(d.date) + '<span class="muted small">' + tag + '</span></h2>';
     d.meals.forEach(m => { h += mealRowHtml(plan, m); });
     h += '<div class="day-tot small"><b>' + fmtNum(d.tot.k, 0) + '</b> kcal · <b>' + fmtNum(d.tot.p, 0) + '</b> g de protéines' + (d.full ? '' : ' <span class="muted">(avec le kit trajet ; objectif ' + fmtNum(S.targets.kcal, 0) + ' kcal)</span>') + '</div></div>';
@@ -306,7 +314,7 @@ function mealRowHtml(plan, m) {
   let btn = '';
   if (m.kind === 'crous') btn = '<button class="btn small ghost shrink" data-act="crous-toggle" data-d="' + m.date + '">Pas de CROUS</button>';
   else if (m.meal === 'midi' && plan.st.noCrous[m.date]) btn = '<button class="btn small ghost shrink" data-act="crous-toggle" data-d="' + m.date + '">CROUS</button>';
-  if (r && m.src === 'express') btn = '<button class="btn small ghost shrink" data-act="recipe-show" data-k="' + r.key + '">Recette</button>' + btn;
+  if (r && (m.src === 'express' || m.src === 'rapide')) btn = '<button class="btn small ghost shrink" data-act="recipe-show" data-k="' + r.key + '">Recette</button>' + btn;
   return '<div class="meal-row"><div class="mr-ico">' + s[0] + '</div><div class="main"><div><span class="muted small">' + MEAL_NAMES[m.meal] + '</span> · <b>' + esc(m.label) + '</b> <span class="src src-' + m.src + '">' + s[1] + '</span></div>' +
     (sub.length ? '<div class="small mr-sub">' + sub.join('<br>') + '</div>' : '') +
     '<div class="muted small">' + fmtNum(mm.k, 0) + ' kcal · ' + fmtNum(mm.p, 0) + ' g prot.</div></div>' + btn + '</div>';
@@ -736,7 +744,7 @@ function openRecipes(tag) {
   tag = tag || ui.recTag || 's1'; ui.recTag = tag;
   const list = RECIPES.filter(r => (tag === 'all' || r.tags.includes(tag)) && !Recipes.excluded(S, r));
   let h = '<h2>🍳 Recettes</h2><p class="muted small" style="margin-top:-6px">' + RECIPES.length + ' recettes plaque 3 feux + micro-ondes, caloriques et pas chères. Calories et coûts calculés avec tes prix.</p>' +
-    '<div class="seg">' + [['s1', 'Session 1'], ['s2', 'Session 2'], ['express', 'Express'], ['pdj', 'Petit-déj'], ['collation', 'Collations'], ['all', 'Toutes']].map(([k, l]) => '<button data-act="recipes" data-t="' + k + '" class="' + (k === tag ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
+    '<div class="seg">' + [['s1', 'Session 1'], ['s2', 'Session 2'], ['express', 'Express'], ['rapide', '10 min'], ['pdj', 'Petit-déj'], ['collation', 'Collations'], ['all', 'Toutes']].map(([k, l]) => '<button data-act="recipes" data-t="' + k + '" class="' + (k === tag ? 'on' : '') + '">' + l + '</button>').join('') + '</div>';
   list.forEach(r => {
     const m = Recipes.macros(r);
     h += '<details class="recipe"><summary><b>' + esc(r.n) + '</b> <span class="muted small">· ' + (r.fr ? '❄️ · ' : '') + eur(Recipes.cost(S, r)) + '</span><div class="macros">' + fmtNum(m.k, 0) + ' kcal · ' + fmtNum(m.p, 0) + ' g prot. · ' + esc(CUISINES[r.cui]) + '</div></summary>' +
@@ -776,7 +784,7 @@ Object.assign(COURSES_ACT, {
   },
   'gear-done': () => { S.courses.gear.asked = true; save(); closeSheet(); render(); },
   'gear-open': () => openSheet(gearCardHtml().replace('<div class="card">', '<div>') + '<div class="sheet-actions"><button class="btn ghost" data-act="close-sheet">Fermer</button></div>'),
-  'cook-pick': () => openCookPick(),
+  'cook-pick': () => { const w = lyonWeek(); if (w && Stay.ensure(S, w).busy) { toast('Semaine chargée : pas de session cuisine cette semaine.'); return; } openCookPick(); },
   'cook-start': el => { const w = lyonWeek(); if (!w) return; Timer.unlockAudio(); S.courses.cooking = { wid: w.id, which: el.dataset.w, step: 0, timers: [] }; save(); closeSheet(); ui.cview = 'cook'; render(); window.scrollTo(0, 0); },
   'cook-resume': () => { ui.cview = 'cook'; render(); window.scrollTo(0, 0); },
   'cook-step': el => { S.courses.cooking.step += +el.dataset.d; save(); render(); window.scrollTo(0, 0); },
@@ -787,6 +795,7 @@ Object.assign(COURSES_ACT, {
 });
 Object.assign(COURSES_CHANGE, {
   'swap': el => { const C = S.courses; if (el.dataset.id === el.dataset.base) delete C.swap[el.dataset.base]; else C.swap[el.dataset.base] = el.dataset.id; save(); render(); openMyProducts(); },
+  'stay-busy': el => { const w = lyonWeek(); if (!w) return; Stay.ensure(S, w).busy = el.checked; save(); render(); },
   'stay-skipwed': el => { const w = lyonWeek(); if (!w) return; Stay.ensure(S, w).skipWed = el.checked; save(); render(); },
   'gear': el => { S.courses.gear.have[el.dataset.k] = el.checked; save(); if ($('#backdrop').hidden) render(); else ACT['gear-open'](); },
   'lyon-open': el => { S.courses.lyonOpen[el.dataset.k] = el.open; save(); }

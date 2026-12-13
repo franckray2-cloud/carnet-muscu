@@ -9,7 +9,7 @@
 'use strict';
 
 const CUISINES = { afro: 'Africaine / antillaise', texmex: 'Tex-mex', asia: 'Asiatique / indienne', ita: 'Italienne / française' };
-const RECIPE_TAGS = { s1: 'Session 1', s2: 'Session 2', express: 'Express', pdj: 'Petit-déj', collation: 'Collation', vide: 'Vide-frigo' };
+const RECIPE_TAGS = { s1: 'Session 1', s2: 'Session 2', express: 'Express', rapide: 'Semaine chargée', pdj: 'Petit-déj', collation: 'Collation', vide: 'Vide-frigo' };
 const SIDES = {
   riz: { n: 'riz', how: '12-15 min dans l’eau bouillante salée' },
   pates: { n: 'pâtes', how: '10 min dans l’eau bouillante salée' },
@@ -154,6 +154,29 @@ const RECIPES = [
       ['Sauce réduite et épaisse : c’est prêt.']
     ] },
 
+  /* ---------- Semaine chargée (10 min maximum, micro-ondes ou sans cuisson) ---------- */
+  { key: 'chili_mo', n: 'Chili con carne et riz minute', cui: 'texmex', tags: ['rapide'], time: '5 min',
+    ing: [['chili', 400], ['rizmo', 250], ['fromage', 30]],
+    steps: [['Verse la boîte de chili ({chili}) dans une assiette creuse, couvre, 2 min 30 au micro-ondes.', 3], ['Sachet de riz ({rizmo}) entrouvert, 2 min au micro-ondes.', 2], ['Mélange, fromage râpé par-dessus.']] },
+  { key: 'lasagnes_mo', n: 'Lasagnes bolognaise et pain', cui: 'ita', tags: ['rapide'], time: '6 min',
+    ing: [['lasagnes', 400], ['pain', 105]],
+    steps: [['Barquette percée ou film entrouvert : 5-6 min au micro-ondes (suis l’étiquette), mélange à mi-cuisson.', 6], ['Avec 3 tranches de pain.']] },
+  { key: 'wraps_froids', n: 'Wraps poulet rôti, fromage (sans cuisson)', cui: 'texmex', tags: ['rapide'], time: '5 min',
+    ing: [['wraps', 120], ['pouletcuit', 150], ['fromage', 30], ['fb', 50]], spices: ['paprika ou curry'],
+    steps: [['Mélange {fb} avec sel, poivre et paprika : c’est la sauce.'], ['Sur chaque tortilla : sauce, poulet ({pouletcuit}), fromage. Roule.'], ['Froid, ou 30 s au micro-ondes.']] },
+  { key: 'semoule_thon', n: 'Semoule au thon et fromage', cui: 'afro', tags: ['rapide'], time: '7 min',
+    ing: [['semoule', 120], ['thon', 112], ['fromage', 30], ['huile', 10]], spices: ['cumin ou ras el hanout'],
+    steps: [['Bouilloire ou micro-ondes : même volume d’eau bouillante salée sur {semoule}, couvre 5 min.', 5], ['Égraine avec {huile}, ajoute {thon} égoutté, le fromage et les épices.']] },
+  { key: 'sandwich_jambon', n: 'Sandwichs jambon-fromage-beurre (sans cuisson)', cui: 'ita', tags: ['rapide'], time: '4 min',
+    ing: [['pain', 210], ['jambon', 160], ['fromage', 40], ['beurre', 15]],
+    steps: [['6 tranches de pain, beurre, {jambon}, fromage : 3 sandwichs.'], ['Tels quels, ou 1 min au micro-ondes pour faire fondre le fromage.']] },
+  { key: 'riz_oeufs_mo', n: 'Riz minute et œufs brouillés au micro-ondes', cui: 'asia', tags: ['rapide'], time: '5 min',
+    ing: [['rizmo', 250], ['oeufs', 165], ['fromage', 30]], spices: ['sauce soja (facultatif)'],
+    steps: [['Bats {oeufs} dans un bol avec sel et poivre, 1 min au micro-ondes, mélange, encore 40 s.', 2], ['Sachet de riz ({rizmo}) entrouvert, 2 min.', 2], ['Mélange tout, fromage par-dessus.']] },
+  { key: 'pates_jambon', n: 'Pâtes jambon-fromage', cui: 'ita', tags: ['rapide'], time: '10 min',
+    ing: [['pates', 140], ['jambon', 120], ['fromage', 40], ['beurre', 10]],
+    steps: [['Pâtes fines (coquillettes) : {pates} 8 min dans l’eau bouillante salée (choisis une cuisson rapide sur le paquet).', 8], ['Égoutte, ajoute {beurre}, {jambon} en morceaux et le fromage.']] },
+
   /* ---------- Express (10-15 min, pas de congélation) ---------- */
   { key: 'pates_thon', n: 'Pâtes thon, tomate, fromage', cui: 'ita', tags: ['express'], time: '12 min', planB: true,
     ing: [['pates', 130], ['thon', 112], ['tomconc', 100], ['fromage', 25], ['huile', 5]],
@@ -161,7 +184,7 @@ const RECIPES = [
   { key: 'omelette_pdt', n: 'Omelette 4 œufs et pommes de terre', cui: 'ita', tags: ['express'], time: '12 min',
     ing: [['oeufs', 220], ['pdt', 300], ['fromage', 20], ['huile', 5]],
     steps: [['Lave {pdt}, pique-les à la fourchette, 8-10 min au micro-ondes dans un bol couvert.', 9], ['Pendant ce temps, bats {oeufs} avec sel et poivre.'], ['Poêle chaude, {huile} : les pommes de terre en rondelles 2 min, verse les œufs, le fromage, cuis 3 min.', 3]] },
-  { key: 'quesadillas', n: 'Quesadillas haricots-fromage', cui: 'texmex', tags: ['express'], time: '10 min',
+  { key: 'quesadillas', n: 'Quesadillas haricots-fromage', cui: 'texmex', tags: ['express', 'rapide'], time: '10 min',
     ing: [['wraps', 120], ['haricots', 125], ['fromage', 50]], spices: ['cumin'],
     steps: [['Écrase {haricots} à la fourchette avec du cumin et du sel.'], ['Étale sur une moitié de chaque tortilla ({wraps}), fromage, replie.'], ['Poêle sans huile, 2 min par face jusqu’à ce que ce soit doré.', 4]] },
   { key: 'semoule_pc', n: 'Semoule pois chiches épicés et œufs', cui: 'afro', tags: ['express'], time: '10 min',

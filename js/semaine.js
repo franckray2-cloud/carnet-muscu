@@ -74,7 +74,7 @@ const Recipes = {
 const Stay = {
   ensure(S, w) {
     const C = S.courses;
-    if (!C.stays[w.id]) C.stays[w.id] = { arrive: 'dim', leave: 'ven', skipWed: false, noCrous: {}, s1: '', s2: '', done: {} };
+    if (!C.stays[w.id]) C.stays[w.id] = { arrive: 'dim', leave: 'ven', skipWed: false, busy: false, noCrous: {}, s1: '', s2: '', done: {} };
     const st = C.stays[w.id];
     if (!st.noCrous) st.noCrous = {};
     if (!st.done) st.done = {};
@@ -135,11 +135,13 @@ const Freezer = {
 
 /* ---------- Le plan de la semaine ---------- */
 const WeekPlan = {
-  build(S, w) {
+  build(S, w, opts) {
     const C = S.courses, T = S.targets, st = Stay.ensure(S, w);
     Menus.pick(S, w);
     const { from, to } = Stay.dates(S, w);
-    const r1 = recipeByKey(st.s1), r2 = recipeByKey(st.s2);
+    // Semaine chargée : pas de session cuisine, repas de 10 min maximum (le congélateur reste utilisé).
+    const busy = !!st.busy && !(opts && opts.normal);
+    const r1 = busy ? null : recipeByKey(st.s1), r2 = busy ? null : recipeByKey(st.s2);
     const nw = Stay.next(S, w), nextFrom = nw ? Stay.dates(S, nw).from : addDays(to, 60);
     const days = []; for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
     const school = d => d >= w.start && d <= w.end && dow(d) >= 1 && dow(d) <= 5 && !st.noCrous[d];
@@ -169,9 +171,11 @@ const WeekPlan = {
       if (!p) return null;
       p.left--; return p.b;
     };
-    const express = ['pates_thon', 'omelette_pdt', 'quesadillas', 'semoule_pc'].map(recipeByKey).filter(r => r && !Recipes.excluded(S, r));
+    const express = busy
+      ? Recipes.list(S, 'rapide').sort((a, b) => Recipes.cost(S, a) / Math.max(1, Recipes.macros(a).k) - Recipes.cost(S, b) / Math.max(1, Recipes.macros(b).k))
+      : ['pates_thon', 'omelette_pdt', 'quesadillas', 'semoule_pc'].map(recipeByKey).filter(r => r && !Recipes.excluded(S, r));
     let exI = 0;
-    const setExpress = (m, why) => { const r = express[exI++ % Math.max(1, express.length)]; if (!r) return; Object.assign(m, { src: 'express', recipe: r.key, label: r.n, why }); };
+    const setExpress = (m, why) => { const r = express[exI++ % Math.max(1, express.length)]; if (!r) return; Object.assign(m, { src: busy ? 'rapide' : 'express', recipe: r.key, label: r.n, why }); };
     const setBox = (m, b) => Object.assign(m, { src: 'congel', box: b, label: b.name, recipe: b.recipe || '' });
 
     // 3. Repas d'arrivée
@@ -187,6 +191,7 @@ const WeekPlan = {
         else { const b = takeBox(); if (b) setBox(m, b); else setExpress(m); }
         return;
       }
+      if (busy) { const b = takeBox(); if (b) setBox(m, b); else setExpress(m); return; }
       if (st.skipWed) { const b = takeBox(); if (b) { setBox(m, b); m.why = 'Session du mercredi sautée'; } else setExpress(m, 'Session du mercredi sautée'); return; }
       const must = pool.find(p => p.left > 0 && p.must);
       if (must) { must.left--; setBox(m, must.b); m.why = 'À finir avant sa date limite'; return; }
@@ -215,6 +220,7 @@ const WeekPlan = {
     meals.forEach(m => {
       if (m.kind === 'pdj') { Object.assign(m, { src: 'veille', label: 'Overnight oats (préparés la veille)', recipe: 'oats' }); m.items = Object.assign({}, oats); m.buy = Object.assign({}, oats); }
       else if (m.kind === 'collation') { Object.assign(m, { src: 'maison', label: 'Tartines au beurre de cacahuète', recipe: 'tartines_pb' }); m.items = Recipes.items(recipeByKey('tartines_pb'), 'all'); m.buy = Object.assign({}, m.items); }
+      else if (m.kind === 'soir' && busy) { Object.assign(m, { src: 'maison', label: 'Shake du soir (lait, whey, avoine, banane)', recipe: 'shake' }); m.items = { lait: 300, avoine: 40, banane: 120 }; if (W >= 2) m.items.whey = S.whey.doseG; m.buy = Object.assign({}, m.items); }
       else if (m.kind === 'soir') { Object.assign(m, { src: 'maison', label: 'Fromage blanc et miel', recipe: 'fb_miel' }); m.items = Recipes.items(recipeByKey('fb_miel'), 'all'); m.buy = Object.assign({}, m.items); }
       else if (m.kind === 'train') { Object.assign(m, { src: 'trajet', label: 'Kit trajet du retour (+ vide-frigo)', recipe: 'tartines_pb' }); m.items = {}; m.buy = {}; }
       else if (m.kind === 'kit') { Object.assign(m, { src: 'paris', label: 'Kit trajet (à acheter et emporter de Paris)' }); m.items = {}; m.buy = {}; }
@@ -222,10 +228,10 @@ const WeekPlan = {
       else if (m.kind === 'crous') {
         Object.assign(m, { src: 'crous', label: 'CROUS' });
         m.base = Object.assign({}, C.crous.normal);
-        if (W >= 2) { m.items.whey = 30; m.buy.whey = 30; m.carry = ['shaker de whey']; }
+        if (W >= 2 && !busy) { m.items.whey = S.whey.doseG; m.buy.whey = S.whey.doseG; m.carry = ['shaker de whey']; }
       } else if (m.kind === 'plat') {
         const r = recipeByKey(m.recipe);
-        if (m.src === 'express') { m.items = Recipes.items(r, 'all'); m.buy = Object.assign({}, m.items); }
+        if (m.src === 'express' || m.src === 'rapide') { m.items = Recipes.items(r, 'all'); m.buy = Object.assign({}, m.items); }
         else if (m.src === 'congel') {
           const b = m.box;
           if (r && b.form === 'burritos') { m.items = Recipes.burritoItems(r); m.buy = {}; }
@@ -245,14 +251,15 @@ const WeekPlan = {
       for (let g = 0; g < 12; g++) {
         const t = dayTot(d);
         if (t.p < T.prot - 6) {
-          if (soir && soir.items.fb < 500) { bump(soir, 'fb', 100); continue; }
+          if (soir && (soir.items.fb || 0) < (busy ? 300 : 500)) { bump(soir, 'fb', 100); continue; }
           if (crous && !crous.items.skyr) { bump(crous, 'skyr', 150); crous.carry = (crous.carry || []).concat('pot de skyr'); continue; }
         }
         if (t.k < T.kcal - 150 && coll) {
           if ((coll.items.pain || 0) < 175 && (coll.items.pain || 0) / 35 <= (coll.items.pb || 0) / 10) { bump(coll, 'pain', 35); continue; }
           if ((coll.items.pb || 0) < 50) { bump(coll, 'pb', 10); continue; }
         }
-        if (t.k > T.kcal + 250 && coll && (coll.items.pain || 0) > 70) { bump(coll, 'pain', -35); continue; }
+        if (t.k > T.kcal + (busy ? 150 : 250) && coll && (coll.items.pain || 0) > (busy ? 35 : 70)) { bump(coll, 'pain', -35); continue; }
+        if (busy && t.k > T.kcal + 150 && coll && (coll.items.pb || 0) > 15) { bump(coll, 'pb', -15); continue; }
         break;
       }
     });
@@ -308,7 +315,7 @@ const WeekPlan = {
     ['pates', 'thon'].forEach(id => { if (!need[id]) { planB[id] = true; need[id] = 0; uses[id] = uses[id] || { last: from, s2: false }; } });
 
     const spices = new Set();
-    [s1.r, s2.r].concat(meals.filter(m => m.src === 'express').map(m => recipeByKey(m.recipe))).forEach(r => { if (r && r.spices) r.spices.forEach(x => spices.add(x)); });
+    [s1.r, s2.r].concat(meals.filter(m => m.src === 'express' || m.src === 'rapide').map(m => recipeByKey(m.recipe))).forEach(r => { if (r && r.spices) r.spices.forEach(x => spices.add(x)); });
     if (spices.size) { need.epices = 0; uses.epices = { last: from, s2: false }; }
 
     // Mes produits : remplacements
@@ -398,7 +405,11 @@ const WeekPlan = {
     const consumed = lines.reduce((a, l) => a + l.consumed, 0);
     const nCrous = meals.filter(m => m.kind === 'crous').length;
     const count = k => meals.filter(m => m.kind === k).length;
+    // Surcoût d'une semaine chargée par rapport à la même semaine normale
+    let extra = null;
+    if (busy) { const n = WeekPlan.build(S, w, { normal: true }); extra = { consumed: consumed - n.consumed, checkout: checkout - n.checkout }; }
     return {
+      busy, extra,
       w, st, from, to, days, meals, byDay, avg, s1, s2, s2Date, lines, leftovers, parisLines, parisTotal: parisLines.reduce((a, l) => a + l.cost, 0),
       startBoxes, endBoxes, checkout, consumed, perDay: consumed / days.length, nCrous,
       counts: { pdj: count('pdj'), crous: nCrous, diner: meals.filter(m => m.meal === 'diner').length, weekend: meals.filter(m => m.kind === 'plat' && m.meal === 'midi').length, collation: count('collation') + count('soir') + count('train') },

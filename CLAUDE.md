@@ -1,6 +1,6 @@
 # Carnet muscu : résumé complet de l'appli (à lire avant toute modification)
 
-Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 6, cache `carnet-muscu-v8`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
+Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 7, cache `carnet-muscu-v9`, programme `programV` 3). Je vais ensuite t'expliquer les changements que je veux. Lis tout avant de proposer quoi que ce soit. **Mets ce fichier à jour à la fin de chaque lot.**
 
 ---
 
@@ -35,7 +35,7 @@ Ce document décrit l'état exact de l'appli au 13 décembre 2026 (version 6, ca
 - Appli en ligne (GitHub Pages) : **https://franckray2-cloud.github.io/carnet-muscu/**. Chaque push sur `main` est en ligne en 1 à 2 minutes.
 - Pas de framework, pas d'étape de build : HTML, CSS et JavaScript « vanilla », chargés directement.
 - **À chaque mise à jour, il faut obligatoirement :**
-  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v8'` → v9, v10…), sinon l'iPhone garde l'ancienne version ;
+  1. changer le numéro du cache dans `sw.js` (aujourd'hui `const CACHE = 'carnet-muscu-v9'` → v10, v11…), sinon l'iPhone garde l'ancienne version ;
   2. ajouter tout nouveau fichier JS à la liste `FILES` de `sw.js` et à `index.html` ;
   3. augmenter `APP_VERSION` en haut de `js/app.js` quand la version visible change (elle est affichée tout en bas de l'onglet Programme).
 - La mise à jour se fait toute seule : le service worker vérifie s'il y a une nouvelle version à chaque ouverture et toutes les 30 minutes, puis recharge l'appli. Il ne recharge pas pendant un minuteur de repos.
@@ -102,7 +102,7 @@ S = {
   courses: { store, coefs, stock, swap, exclude, prices, priceDates, bought, boughtWeek,
              parisBought, crous {leger, normal, copieux}, wheyDoses,
              freezerSlots 2, freezer: [{ id, name, recipe, form 'burritos'|'', portions, frozen, days, eaten, arrival }],
-             stays: { idSemaine: { arrive 'sam'|'dim', leave 'ven'|'sam', skipWed, noCrous {date}, s1, s2, done {s1, s2}, inventory } },
+             stays: { idSemaine: { arrive 'sam'|'dim', leave 'ven'|'sam', skipWed, busy, noCrous {date}, s1, s2, done {s1, s2}, inventory } },
              gear: { asked, have { faitout, poele, boites, alu, marqueur, sacs } }, cooking: null | { wid, which, step, timers },
              (anciens champs gardés mais plus utilisés : budget, eco, days, crousDays) },
   programV: 3, ideas: [ textes pour Claude ], chat: [ messages du coach ],
@@ -196,6 +196,12 @@ Ma vie à Lyon : j'arrive le samedi ou le dimanche, je repars le vendredi soir o
   - féculents toujours cuits au moment ; avertissement riz cuit à l'avance (burritos) ;
   - session 2 : légumineuses, œufs, conserves, saucisses fumées (date limite longue). Viande crue utilisée mercredi → note « vérifie la date limite » ou « à congeler en rentrant ».
 - **🧊 Congélateur** : boîtes avec contenu, date, date limite ; jamais plus que le nombre de places. La session 1 « cuisine double » pour remplir les places libres (2 boîtes max). Repas d'arrivée = boîte marquée (inventaire) ou la plus ancienne ; s'il ne reste rien, la session 2 fait 1 portion de plus. Une boîte qui expirerait avant le séjour suivant est placée d'office dans le plan. « Mangé » retire une boîte. Elle reste dans l'historique (pour que le plan de la semaine reste stable) et l'inventaire de départ efface celles mangées depuis plus de 120 jours.
+- **⏱️ Semaine chargée** (version 7, `stay.busy`) : interrupteur par semaine « Semaine chargée (partiels, pas le temps) ».
+  - Aucune session cuisine (bouton Session cuisine bloqué). Dîners et repas du week-end : boîtes du congélateur d'abord, puis 8 recettes « 10 min » (tag `rapide`) triées par coût par calorie : chili con carne et riz minute, lasagnes et pain, wraps poulet rôti (sans cuisson), semoule au thon, sandwichs jambon-fromage (sans cuisson), riz minute et œufs au micro-ondes, pâtes jambon-fromage, quesadillas.
+  - Riz en sachet micro-ondes (stérilisé en usine), jamais de riz cuit à l'avance.
+  - Petit-déj overnight oats préparés la veille ; le soir, shake (300 ml de lait, whey, 40 g d'avoine, banane) au lieu du fromage blanc ; la whey du CROUS passe dans ce shake (2 doses par jour).
+  - Le surcoût par rapport à la même semaine normale est affiché (`plan.extra` : ce que je mange et la caisse). Sur la semaine d'exemple : environ +3 € mangés, la caisse est même un peu moins chère (pas de viande à cuisiner).
+  - 5 produits ajoutés (estimations) : riz cuit en sachet, chili con carne en boîte de 400 g, émincés de poulet rôti, jambon blanc, lasagnes en barquette de 400 g. Nouveau rayon « Traiteur ».
 - **🎒 Kit trajet** (version 6) : le jour d'arrivée et le jour du départ ont un kit pour atteindre l'objectif (shaker de whey en poudre sèche, eau ajoutée au moment de boire ; bananes ; tartines pain de mie + beurre de cacahuète ; ½ dose de gainer au lieu de la whey si « J'ai mon gainer » est coché dans Programme → Compléments).
   - Arrivée : carte « 🎒 À acheter à Paris avant de partir » avec prix (`plan.parisLines`). Le reste des paquets (pain, beurre de cacahuète) part à Lyon et est déduit de la liste de Lyon.
   - Départ (vendredi soir ou samedi) : le kit est acheté avec les courses de Lyon, puis complété par le vide-frigo.
@@ -204,7 +210,7 @@ Ma vie à Lyon : j'arrive le samedi ou le dimanche, je repars le vendredi soir o
 - **👨‍🍳 Mode session cuisine** (`S.courses.cooking`, reprend après fermeture) : étapes une par une avec quantités totales, gros boutons, minuteurs multiples (bip ; la vibration ne marche pas sur iPhone), écran gardé allumé (wake lock), étiquettes à écrire sur chaque boîte (contenu + date + « FRIGO, à manger au plus tard le… » ou « CONGÉLATEUR »). « Terminé » range les boîtes au congélateur.
 - **🛒 Liste de courses** par rayon : paquets, prix, notes (date limite, congélation, fruits pas trop mûrs), plan B du placard (pâtes + thon), épices de la semaine, doses de whey. Total à la caisse, ce qui est vraiment mangé et le coût par jour (+ CROUS à 1 €). « Mon placard à Lyon » : produits secs déjà là.
 - **📦 Inventaire de départ** : placard, congélateur (mangé / repas d'arrivée), frais restant avec alerte. Bannière la veille et le jour du départ.
-- **🍳 Recettes** : 37 recettes : 13 plats de session qui se congèlent (9 pour la session 1, 4 pour la session 2), 13 express, 4 petit-déj (les œufs brouillés au micro-ondes sont aussi un express), 7 collations, 1 vide-frigo. 4 cuisines : africaine/antillaise, tex-mex, asiatique/indienne, italienne/française ; filtres, cuisine, macros et coût par portion calculés depuis les ingrédients.
+- **🍳 Recettes** : 44 recettes (37 + 7 « 10 min » de la semaine chargée, version 7) : 13 plats de session qui se congèlent (9 pour la session 1, 4 pour la session 2), 13 express, 4 petit-déj (les œufs brouillés au micro-ondes sont aussi un express), 7 collations, 1 vide-frigo. 4 cuisines : africaine/antillaise, tex-mex, asiatique/indienne, italienne/française ; filtres, cuisine, macros et coût par portion calculés depuis les ingrédients.
 - **🥇 Protéines par prix** : prix pour 100 g de protéines (lentilles, fromage blanc, cuisses de poulet, œufs, thon…).
 - Magasins : Lidl, Aldi, Super U, Franprix (coefficient de prix pour chacun).
 - Gardés : photo du ticket (Gemini), prix et coefficients des magasins, Mes produits (remplacements, « Je n'aime pas »), prix par code-barres.
@@ -389,6 +395,7 @@ Pas de supersets : chaque séance tient en moins de 1 h 30.
    - 37 recettes, liste de courses optimisée par rayon, protéines par prix pour 100 g ;
    - inventaire de départ, matériel conseillé, conseil CROUS du jour (aussi dans Repas).
 7. Version 6 (13 décembre 2026), lot 4 étape 1 : séance « Bras & Épaules » toujours visible, ma whey Gold Standard (modifiable, ½ / 1 / 2 doses, eau ou lait), kit trajet pour le jour d'arrivée et le jour du départ.
+8. Version 7 (13 décembre 2026), lot 4 étape 2 : mode « Semaine chargée » dans Courses (pas de session cuisine, repas de 10 min, surcoût affiché), 8 recettes « 10 min ».
 
 ## 9. Comment je veux qu'on travaille pour la suite
 

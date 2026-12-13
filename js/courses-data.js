@@ -34,7 +34,7 @@ const CROUS_TIP = 'Prends le plat avec viande ou poisson, une grosse portion de 
 const STORES = { lidl: 'Lidl', aldi: 'Aldi', superu: 'Super U', franprix: 'Franprix' };
 const DEFAULT_COEFS = { lidl: 1, aldi: 1, superu: 1.15, franprix: 1.35 };
 
-const AISLES = ['Fruits et légumes', 'Boulangerie', 'Crèmerie et œufs', 'Boucherie', 'Surgelés', 'Petit-déjeuner', 'Épicerie salée', 'Conserves', 'Huiles et épices', 'Nutrition sportive'];
+const AISLES = ['Fruits et légumes', 'Boulangerie', 'Crèmerie et œufs', 'Boucherie', 'Traiteur', 'Surgelés', 'Petit-déjeuner', 'Épicerie salée', 'Conserves', 'Huiles et épices', 'Nutrition sportive'];
 
 /* Base de prix : estimations Lidl (prix à peu près les mêmes partout en France), modifiables.
    kind : 'stock' = produit sec qui reste à Lyon ; 'frais' = à finir avant vendredi.
@@ -121,4 +121,14 @@ PRICE_ITEMS.push(
   { id: 'cube',       n: 'Bouillon de volaille (cubes)',    kind: 'stock', aisle: 'Huiles et épices', pack: 0,    packLabel: 'boîte de 10 cubes', price: 0.99, m: null },
   { id: 'soja',       n: 'Sauce soja',                      kind: 'stock', aisle: 'Huiles et épices', pack: 0,    packLabel: '250 ml', price: 1.29, m: null },
   { id: 'miel',       n: 'Miel',                            kind: 'stock', aisle: 'Petit-déjeuner',   pack: 500,  packLabel: 'pot de 500 g', price: 3.29, m: [320, 0.3, 80, 0] }
+);
+
+/* Produits « semaine chargée » (repas en 10 min, sans session cuisine). Estimations, à corriger avec tes tickets.
+   Le riz en sachet micro-ondes est stérilisé en usine : rien à voir avec du riz cuit à l'avance chez soi. */
+PRICE_ITEMS.push(
+  { id: 'rizmo',      n: 'Riz cuit en sachet (micro-ondes)', kind: 'stock', aisle: 'Épicerie salée',   pack: 250,  packLabel: 'sachet de 250 g', price: 1.19, m: [150, 3.2, 31, 1.6] },
+  { id: 'chili',      n: 'Chili con carne (conserve)',       kind: 'stock', aisle: 'Conserves',        pack: 400,  packLabel: 'boîte de 400 g', price: 1.49, m: [105, 6, 11, 3.8] },
+  { id: 'pouletcuit', n: 'Émincés de poulet rôti (cuits)',   kind: 'frais', aisle: 'Traiteur',         pack: 200,  packLabel: '2 × 100 g', price: 2.79, m: [125, 24, 1, 3], life: 7 },
+  { id: 'jambon',     n: 'Jambon blanc',                     kind: 'frais', aisle: 'Traiteur',         pack: 160,  packLabel: '4 tranches (160 g)', price: 1.59, m: [115, 21, 1, 3], life: 10 },
+  { id: 'lasagnes',   n: 'Lasagnes bolognaise (barquette)',  kind: 'frais', aisle: 'Traiteur',         pack: 400,  packLabel: 'barquette de 400 g', price: 2.29, m: [145, 7, 14, 6.5], life: 7 }
 );

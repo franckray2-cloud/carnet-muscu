@@ -1,6 +1,6 @@
 /* Service worker : l'appli marche hors ligne.
    Stratégie : on sert d'abord la version en cache (rapide à la salle), puis on la met à jour en arrière-plan. */
-const CACHE = 'carnet-muscu-v8';
+const CACHE = 'carnet-muscu-v9';
 const IMG_CACHE = 'carnet-muscu-img';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
